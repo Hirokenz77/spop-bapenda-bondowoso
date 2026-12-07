@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pencatatan SPOP & LSPOP - BAPENDA Kab. Bondowoso</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom styling for form sections matching physical SPOP */
+        .spop-header-bar {
+            background-color: #1e3a8a;
+            color: white;
+            font-weight: 700;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 4px;
+            margin-top: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+        .form-input {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.875rem;
+            color: #0f172a;
+            transition: all 0.2s;
+            background-color: #ffffff;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .nop-box {
+            text-align: center;
+            font-family: monospace;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        /* Canvas styling for Sket/Denah */
+        #sketCanvas {
+            border: 2px dashed #94a3b8;
+            background-color: #ffffff;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Print / PDF Styles */
+        @media print {
+            body {
+                background-color: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .spop-container {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .tab-content {
+                display: block !important; /* Show all tabs when printing */
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            input, select, textarea {
+                border: 1px solid #000 !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- Top Navbar (No Print) -->
+    <nav class="bg-blue-900 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <!-- Logo Emblem BAPENDA BERLARI (SVG Vektor Presisi Tinggi) -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 drop-shadow-md" title="BAPENDA BERLARI - Berani, Efektif, Ramah, Lincah, Akuntabel, Responsif, dan Integritas">
+                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs>
+                            <!-- Gradien Emas Metalik -->
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFF3B0"/>
+                                <stop offset="30%" stop-color="#F59E0B"/>
+                                <stop offset="65%" stop-color="#D97706"/>
+                                <stop offset="100%" stop-color="#FEF08A"/>
+                            </linearGradient>
+                            <!-- Gradien Latar Cokelat Tua Bertekstur -->
+                            <radialGradient id="brownBg" cx="50%" cy="40%" r="60%">
+                                <stop offset="0%" stop-color="#5C3A21"/>
+                                <stop offset="70%" stop-color="#3B2313"/>
+                                <stop offset="100%" stop-color="#231409"/>
+                            </radialGradient>
+                            <!-- Bayangan Timbul -->
+                            <filter id="emboss" x="-10%" y="-10%" width="120%" height="120%">
+                                <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#140A04" flood-opacity="0.85"/>
+                            </filter>
+                        </defs>
+
+                        <!-- Lingkaran Utama & Bingkai Emas Ganda -->
+                        <circle cx="100" cy="100" r="95" fill="url(#brownBg)" stroke="url(#goldGrad)" stroke-width="6"/>
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.8"/>
+
+                        <!-- Ikon Roda Gigi, Grafik Panah Naik, Koin & Pelari (Kiri) -->
+                        <g filter="url(#emboss)">
+                            <!-- Roda Gigi -->
+                            <path d="M48 63 L53 63 L55 58 L60 60 L59 65 L63 68 L67 65 L70 69 L66 73 L68 77 L73 77 L73 82 L68 83 L66 87 L70 91 L67 95 L63 92 L59 95 L60 100 L55 102 L53 97 L48 97 L46 102 L41 100 L42 95 L38 92 L34 95 L31 91 L35 87 L33 83 L28 82 L28 77 L33 77 L35 73 L31 69 L34 65 L38 68 L42 65 L41 60 L46 58 Z" fill="url(#goldGrad)"/>
+                            <circle cx="50.5" cy="80" r="10" fill="url(#brownBg)" stroke="url(#goldGrad)" stroke-width="2.5"/>
+
+                            <!-- Grafik Panah Meningkat -->
+                            <path d="M27 104 L46 84 L57 93 L72 74 L66 70 L81 66 L79 81 L74 77 L58 99 L46 90 L31 108 Z" fill="url(#goldGrad)"/>
+
+                            <!-- Tumpukan Koin & Lencana Pelari -->
+                            <ellipse cx="53" cy="112" rx="11" ry="3.5" fill="url(#goldGrad)"/>
+                            <ellipse cx="53" cy="117" rx="11" ry="3.5" fill="url(#goldGrad)"/>
+                            <circle cx="67" cy="106" r="13" fill="url(#brownBg)" stroke="url(#goldGrad)" stroke-width="2.5"/>
+                            <!-- Siluet Pelari di dalam Koin -->
+                            <circle cx="69" cy="100" r="2" fill="url(#goldGrad)"/>
+                            <path d="M63 105 L67 103 L71 105 L73 103 M67 103 L66 108 L62 112 M66 108 L70 110 L71 114" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- Teks Utama: BAPENDA BERLARI -->
+                        <g filter="url(#emboss)">
+                            <text x="85" y="85" fill="url(#goldGrad)" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="18.5" letter-spacing="0.3">BAPENDA</text>
+                            <text x="84" y="109" fill="url(#goldGrad)" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="20" letter-spacing="0.3">BERLARI</text>
+                        </g>
+
+                        <!-- Slogan Tagline di Bagian Bawah -->
+                        <text x="100" y="132" text-anchor="middle" fill="#FEF08A" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="6.4">Berani, Efektif, Ramah, Lincah, Akuntabel,</text>
+                        <text x="100" y="142" text-anchor="middle" fill="#FEF08A" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="6.4">Responsif, dan Integritas.</text>
+                    </svg>
+                </div>
+
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">BAPENDA KABUPATEN BONDOWOSO</h1>
+                    <p class="text-xs text-blue-200">Sistem Digitalisasi SPOP & LSPOP PBB-P2</p>
+                </div>
+            </div>
+
+            <!-- Action / Export Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="saveToMemory()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Data
+                </button>
+                <button onclick="exportToWord()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-file-word"></i> Word (.doc)
+                </button>
+                <button onclick="exportToExcel()" class="bg-green-700 hover:bg-green-600 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
+                </button>
+                <button onclick="exportToPDF()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-file-pdf"></i> Cetak / PDF
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-lg shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-3 no-print">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg" class="text-sm font-medium">Pesan notifikasi</span>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 mt-6">
+        
+        <!-- Navigation Tabs & Saved Records Toggle (No Print) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+            <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-x-auto w-full sm:w-auto">
+                <button onclick="switchTab('tab-spop')" id="btn-tab-spop" class="tab-btn active bg-blue-900 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                    <i class="fa-solid fa-file-lines mr-1"></i> 1. Formulir SPOP (Tanah & Subjek)
+                </button>
+                <button onclick="switchTab('tab-lspop')" id="btn-tab-lspop" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                    <i class="fa-solid fa-building mr-1"></i> 2. Lampiran SPOP (Data Bangunan)
+                </button>
+                <button onclick="switchTab('tab-rekap')" id="btn-tab-rekap" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+                    <i class="fa-solid fa-table-list mr-1"></i> 3. Daftar Tersimpan (<span id="saved-count">0</span>)
+                </button>
+            </div>
+
+            <button onclick="resetForm()" class="text-xs sm:text-sm text-slate-600 hover:text-red-600 bg-white border border-slate-300 px-3 py-2 rounded-lg shadow-sm transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Formulir
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             TAB 1: FORMULIR SPOP (HALAMAN 1 & 2)
+             ===================================================================== -->
+        <form id="spopForm" onsubmit="event.preventDefault();">
+            <div id="tab-spop" class="tab-content bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-8 spop-container">
+                
+                <!-- Kop Surat Resmi -->
+                <div class="border-b-4 border-double border-slate-800 pb-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <!-- Emblem Placeholder / SVG -->
+                        <div class="w-16 h-16 bg-blue-50 border-2 border-blue-900 rounded-full flex items-center justify-center text-blue-900 flex-shrink-0 mx-auto sm:mx-0">
+                            <i class="fa-solid fa-shield-halved text-3xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold tracking-wide text-slate-900">PEMERINTAH KABUPATEN BONDOWOSO</h2>
+                            <h3 class="text-sm sm:text-base font-bold text-blue-900">BADAN PENDAPATAN DAERAH</h3>
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">SURAT PEMBERITAHUAN OBJEK PAJAK (SPOP)</h1>
+                        </div>
+                    </div>
+                    <div class="w-full sm:w-64 bg-slate-50 p-3 rounded-lg border border-slate-300">
+                        <label class="form-label text-xs uppercase text-slate-500">No. Formulir</label>
+                        <input type="text" id="no_formulir" placeholder="Contoh: 2026-0001" class="form-input font-mono font-bold">
+                    </div>
+                </div>
+
+                <!-- 1. JENIS TRANSAKSI -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+                    <div class="md:col-span-3 font-bold text-sm text-slate-800">1. JENIS TRANSAKSI</div>
+                    <div class="md:col-span-9 flex flex-wrap gap-4">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="jenis_transaksi" value="1. Perekaman Data" checked class="w-4 h-4 text-blue-600">
+                            <span>1. Perekaman Data</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="jenis_transaksi" value="2. Pemutakhiran Data" class="w-4 h-4 text-blue-600">
+                            <span>2. Pemutakhiran Data</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="jenis_transaksi" value="3. Penghapusan Data" class="w-4 h-4 text-blue-600">
+                            <span>3. Penghapusan Data</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. NOP & 3. NOP BERSAMA -->
+                <div class="space-y-3 mb-4">
+                    <div>
+                        <label class="form-label">2. NOMOR OBJEK PAJAK (NOP) <span class="text-xs font-normal text-slate-500">(Prov - Kab - Kec - Kel/Des - Blok - No.Urut - Kode)</span></label>
+                        <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                            <div><input type="text" id="nop_prov" value="35" maxlength="2" class="form-input nop-box" title="Provinsi (35 = Jatim)"></div>
+                            <div><input type="text" id="nop_kab" value="11" maxlength="2" class="form-input nop-box" title="Kabupaten (11 = Bondowoso)"></div>
+                            <div><input type="text" id="nop_kec" placeholder="KEC" maxlength="3" class="form-input nop-box"></div>
+                            <div><input type="text" id="nop_kel" placeholder="KEL" maxlength="3" class="form-input nop-box"></div>
+                            <div><input type="text" id="nop_blok" placeholder="BLOK" maxlength="3" class="form-input nop-box"></div>
+                            <div><input type="text" id="nop_urut" placeholder="URUT" maxlength="4" class="form-input nop-box"></div>
+                            <div><input type="text" id="nop_kode" placeholder="KD" maxlength="1" class="form-input nop-box"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">3. NOP BERSAMA <span class="text-xs font-normal text-slate-400">(Opsional)</span></label>
+                        <input type="text" id="nop_bersama" placeholder="35.11.XXX.XXX.XXX-XXXX.X" class="form-input font-mono">
+                    </div>
+                </div>
+
+                <!-- A. INFORMASI TAMBAHAN UNTUK DATA BARU -->
+                <div class="spop-header-bar">A. Informasi Tambahan Untuk Data Baru</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">4. NOP ASAL</label>
+                        <input type="text" id="nop_asal" placeholder="Isi jika pemecahan / penggabungan" class="form-input font-mono">
+                    </div>
+                    <div>
+                        <label class="form-label">5. NO. SPPT LAMA</label>
+                        <input type="text" id="no_sppt_lama" placeholder="Nomor SPPT sebelumnya" class="form-input font-mono">
+                    </div>
+                </div>
+
+                <!-- B. DATA LETAK OBJEK PAJAK -->
+                <div class="spop-header-bar">B. Data Letak Objek Pajak</div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-8">
+                        <label class="form-label">6. NAMA JALAN</label>
+                        <input type="text" id="op_jalan" placeholder="Contoh: JL. A. YANI / DUSUN KRAJAN" class="form-input uppercase">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="form-label">7. BLOK / KAV / NOMOR</label>
+                        <input type="text" id="op_blok_kav" placeholder="Contoh: NO. 42 / BLOK B" class="form-input uppercase">
+                    </div>
+                    <div class="sm:col-span-8">
+                        <label class="form-label">8. KELURAHAN / DESA</label>
+                        <input type="text" id="op_kelurahan" placeholder="Nama Desa / Kelurahan di Kab. Bondowoso" class="form-input uppercase">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="form-label">9. RW</label>
+                        <input type="text" id="op_rw" maxlength="3" placeholder="001" class="form-input text-center">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="form-label">10. RT</label>
+                        <input type="text" id="op_rt" maxlength="3" placeholder="002" class="form-input text-center">
+                    </div>
+                </div>
+
+                <!-- C. DATA SUBJEK PAJAK -->
+                <div class="spop-header-bar">C. Data Subjek Pajak</div>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div>
+                            <label class="form-label mb-2">11. STATUS</label>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_status" value="1. Pemilik" checked> 1. Pemilik</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_status" value="2. Penyewa"> 2. Penyewa</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_status" value="3. Pengelola"> 3. Pengelola</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_status" value="4. Pemakai"> 4. Pemakai</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_status" value="5. Sengketa"> 5. Sengketa</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label mb-2">12. PEKERJAAN</label>
+                            <div class="flex flex-wrap gap-3 text-sm">
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_pekerjaan" value="1. PNS*"> 1. PNS*)</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_pekerjaan" value="2. ABRI*"> 2. ABRI*)</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_pekerjaan" value="3. Pensiunan*"> 3. Pensiunan*)</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_pekerjaan" value="4. Badan"> 4. Badan</label>
+                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="sp_pekerjaan" value="5. Lainnya" checked> 5. Lainnya</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">13. NAMA SUBJEK PAJAK</label>
+                            <input type="text" id="sp_nama" placeholder="Nama Lengkap Wajib Pajak" class="form-input uppercase font-semibold">
+                        </div>
+                        <div>
+                            <label class="form-label">21. NOMOR KTP / NIK</label>
+                            <input type="text" id="sp_ktp" maxlength="16" placeholder="16 Digit NIK KTP" class="form-input font-mono">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                        <div class="sm:col-span-6">
+                            <label class="form-label">15. NAMA JALAN (ALAMAT SUBJEK PAJAK)</label>
+                            <input type="text" id="sp_jalan" placeholder="Alamat domisili wajib pajak" class="form-input uppercase">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="form-label">17. KELURAHAN / DESA</label>
+                            <input type="text" id="sp_kelurahan" class="form-input uppercase">
+                        </div>
+                        <div class="sm:col-span-1">
+                            <label class="form-label">18. RW</label>
+                            <input type="text" id="sp_rw" maxlength="3" class="form-input text-center">
+                        </div>
+                        <div class="sm:col-span-1">
+                            <label class="form-label">19. RT</label>
+                            <input type="text" id="sp_rt" maxlength="3" class="form-input text-center">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label">20. KABUPATEN / KOTAMADYA - KODE POS</label>
+                        <input type="text" id="sp_kab_kodepos" value="KABUPATEN BONDOWOSO - 68211" class="form-input uppercase">
+                    </div>
+                </div>
+
+                <!-- D. DATA TANAH -->
+                <div class="spop-header-bar">D. Data Tanah</div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                    <div class="sm:col-span-4">
+                        <label class="form-label">22. LUAS TANAH (M²)</label>
+                        <input type="number" id="tanah_luas" placeholder="0" class="form-input font-bold text-right">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="form-label">23. ZONA NILAI TANAH (ZNT)</label>
+                        <input type="text" id="tanah_znt" maxlength="2" placeholder="AA" class="form-input uppercase text-center font-mono">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="form-label">24. JENIS TANAH</label>
+                        <select id="tanah_jenis" class="form-input">
+                            <option value="1. Tanah + Bangunan">1. Tanah + Bangunan</option>
+                            <option value="2. Kavling Siap Bangun">2. Kavling Siap Bangun</option>
+                            <option value="3. Tanah Kosong">3. Tanah Kosong</option>
+                            <option value="4. Fasilitas Umum">4. Fasilitas Umum</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- E. DATA BANGUNAN -->
+                <div class="spop-header-bar">E. Data Bangunan</div>
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <div class="w-full sm:w-64">
+                        <label class="form-label">25. JUMLAH BANGUNAN</label>
+                        <input type="number" id="jumlah_bangunan" value="1" min="0" class="form-input font-bold">
+                    </div>
+                    <div class="text-xs text-blue-800">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Jika jumlah bangunan ≥ 1, silakan lengkapi rincian di Tab <strong>2. Lampiran SPOP (Data Bangunan)</strong>.
+                    </div>
+                </div>
+
+                <!-- F. PERNYATAAN SUBJEK PAJAK & G. IDENTITAS PENDATA -->
+                <div class="spop-header-bar">F. Pernyataan Subjek Pajak & G. Identitas Pendata</div>
+                <p class="text-xs text-slate-600 italic mb-3">
+                    "Saya menyatakan bahwa informasi yang telah saya berikan dalam formulir ini termasuk lampirannya adalah benar, jelas dan lengkap menurut keadaan yang sebenarnya."
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <h4 class="font-bold text-xs text-blue-900 uppercase mb-2 border-b pb-1">Subjek Pajak / Kuasanya</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="form-label text-xs">26. Nama Subjek Pajak/Kuasa</label>
+                                <input type="text" id="ttd_sp_nama" class="form-input text-xs uppercase">
+                            </div>
+                            <div>
+                                <label class="form-label text-xs">27. Tanggal</label>
+                                <input type="date" id="ttd_sp_tgl" class="form-input text-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <h4 class="font-bold text-xs text-blue-900 uppercase mb-2 border-b pb-1">Petugas Pendata</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="form-label text-xs">29. Tanggal Pendataan</label>
+                                <input type="date" id="pendata_tgl" class="form-input text-xs">
+                            </div>
+                            <div>
+                                <label class="form-label text-xs">31. Nama Jelas</label>
+                                <input type="text" id="pendata_nama" class="form-input text-xs uppercase">
+                            </div>
+                            <div>
+                                <label class="form-label text-xs">32. NIP</label>
+                                <input type="text" id="pendata_nip" class="form-input text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 p-3 rounded-lg bg-slate-50">
+                        <h4 class="font-bold text-xs text-blue-900 uppercase mb-2 border-b pb-1">Mengetahui Pejabat Berwenang</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="form-label text-xs">29. Tanggal Penelitian</label>
+                                <input type="date" id="pejabat_tgl" class="form-input text-xs">
+                            </div>
+                            <div>
+                                <label class="form-label text-xs">31. Nama Jelas</label>
+                                <input type="text" id="pejabat_nama" class="form-input text-xs uppercase">
+                            </div>
+                            <div>
+                                <label class="form-label text-xs">32. NIP</label>
+                                <input type="text" id="pejabat_nip" class="form-input text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKET / DENAH LOKASI OBJEK PAJAK -->
+                <div class="spop-header-bar">Sket / Denah Lokasi Objek Pajak</div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-8">
+                        <div class="flex items-center justify-between mb-2 no-print">
+                            <span class="text-xs text-slate-600 font-medium">Gunakan mouse atau sentuhan jari untuk menggambar sket lokasi:</span>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="clearCanvas()" class="text-xs bg-red-100 text-red-700 hover:bg-red-200 px-2.5 py-1 rounded font-medium">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Hapus Sket
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full h-64 rounded-lg overflow-hidden">
+                            <canvas id="sketCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-2">
+                        <p class="font-bold text-slate-800">KETERANGAN & BATAS-BATAS:</p>
+                        <p class="text-slate-600">- Gambarkan sket/denah lokasi objek pajak (tanpa skala) dihubungkan dengan jalan raya/protokol/lingkungan.</p>
+                        <p class="text-slate-600">- Sebutkan batas-batas kepemilikan:</p>
+                        <div class="space-y-1.5 pt-1">
+                            <input type="text" id="batas_utara" placeholder="Batas Sebelah Utara..." class="form-input text-xs">
+                            <input type="text" id="batas_selatan" placeholder="Batas Sebelah Selatan..." class="form-input text-xs">
+                            <input type="text" id="batas_timur" placeholder="Batas Sebelah Timur..." class="form-input text-xs">
+                            <input type="text" id="batas_barat" placeholder="Batas Sebelah Barat..." class="form-input text-xs">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- =====================================================================
+                 TAB 2: LAMPIRAN SURAT PEMBERITAHUAN OBJEK PAJAK (LSPOP - HALAMAN 3 & 4)
+                 ===================================================================== -->
+            <div id="tab-lspop" class="tab-content hidden bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-8 spop-container page-break">
+                
+                <div class="border-b-4 border-double border-slate-800 pb-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">LAMPIRAN SURAT PEMBERITAHUAN OBJEK PAJAK (LSPOP)</h2>
+                        <p class="text-xs text-slate-600">Rincian Data Bangunan - BAPENDA Kabupaten Bondowoso</p>
+                    </div>
+                    <div class="flex gap-3 w-full sm:w-auto">
+                        <div class="w-1/2 sm:w-28">
+                            <label class="form-label text-xs">3. JML BNG</label>
+                            <input type="number" id="lspop_jml_bng" value="1" class="form-input text-center font-bold">
+                        </div>
+                        <div class="w-1/2 sm:w-28">
+                            <label class="form-label text-xs">4. BNG KE-</label>
+                            <input type="number" id="lspop_bng_ke" value="1" class="form-input text-center font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A. RINCIAN DATA BANGUNAN -->
+                <div class="spop-header-bar">A. Rincian Data Bangunan</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2 lg:col-span-1">
+                        <label class="form-label">5. JENIS PENGGUNAAN BANGUNAN (JPB)</label>
+                        <select id="bng_jpb" class="form-input">
+                            <option value="1. Perumahan">1. Perumahan</option>
+                            <option value="2. Perkantoran Swasta">2. Perkantoran Swasta</option>
+                            <option value="3. Pabrik">3. Pabrik</option>
+                            <option value="4. Toko/Apotik/Pasar/Ruko">4. Toko/Apotik/Pasar/Ruko</option>
+                            <option value="5. Rumah Sakit/Klinik">5. Rumah Sakit/Klinik</option>
+                            <option value="6. Olah Raga/Rekreasi">6. Olah Raga/Rekreasi</option>
+                            <option value="7. Hotel/Wisma">7. Hotel/Wisma</option>
+                            <option value="8. Bengkel/Gudang/Pertanian">8. Bengkel/Gudang/Pertanian</option>
+                            <option value="9. Gedung Pemerintah">9. Gedung Pemerintah</option>
+                            <option value="10. Lain-lain">10. Lain-lain</option>
+                            <option value="11. Bng Tidak Kena Pajak">11. Bng Tidak Kena Pajak</option>
+                            <option value="12. Bangunan Parkir">12. Bangunan Parkir</option>
+                            <option value="13. Apartemen">13. Apartemen</option>
+                            <option value="14. Pompa Bensin">14. Pompa Bensin</option>
+                            <option value="15. Tangki Minyak">15. Tangki Minyak</option>
+                            <option value="16. Gedung Sekolah">16. Gedung Sekolah</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">6. LUAS BANGUNAN (M²)</label>
+                        <input type="number" id="bng_luas" placeholder="0" class="form-input font-bold text-right">
+                    </div>
+                    <div>
+                        <label class="form-label">7. JUMLAH LANTAI</label>
+                        <input type="number" id="bng_lantai" value="1" min="1" class="form-input text-center">
+                    </div>
+                    <div>
+                        <label class="form-label">8. TAHUN DIBANGUN</label>
+                        <input type="number" id="bng_thn_bangun" placeholder="2020" class="form-input text-center">
+                    </div>
+                    <div>
+                        <label class="form-label">9. TAHUN DIRENOVASI</label>
+                        <input type="number" id="bng_thn_renov" placeholder="-" class="form-input text-center">
+                    </div>
+                    <div>
+                        <label class="form-label">10. DAYA LISTRIK TERPASANG (WATT)</label>
+                        <input type="number" id="bng_listrik" placeholder="900 / 1300 / 2200" class="form-input text-right">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200">
+                    <div>
+                        <label class="form-label">11. KONDISI PADA UMUMNYA</label>
+                        <select id="bng_kondisi" class="form-input">
+                            <option value="1. Sangat Baik">1. Sangat Baik</option>
+                            <option value="2. Baik" selected>2. Baik</option>
+                            <option value="3. Sedang">3. Sedang</option>
+                            <option value="4. Jelek">4. Jelek</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">12. KONSTRUKSI</label>
+                        <select id="bng_konstruksi" class="form-input">
+                            <option value="1. Baja">1. Baja</option>
+                            <option value="2. Beton" selected>2. Beton</option>
+                            <option value="3. Batu Bata">3. Batu Bata</option>
+                            <option value="4. Kayu">4. Kayu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">13. ATAP</label>
+                        <select id="bng_atap" class="form-input">
+                            <option value="1. Decrabon/Beton/Gtg Glazur">1. Decrabon/Beton/Gtg Glazur</option>
+                            <option value="2. Gtg Beton/Aluminium">2. Gtg Beton/Aluminium</option>
+                            <option value="3. Gtg Biasa/Sirap" selected>3. Gtg Biasa/Sirap</option>
+                            <option value="4. Asbes">4. Asbes</option>
+                            <option value="5. Seng">5. Seng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">14. DINDING</label>
+                        <select id="bng_dinding" class="form-input">
+                            <option value="1. Kaca/Aluminium">1. Kaca/Aluminium</option>
+                            <option value="2. Beton">2. Beton</option>
+                            <option value="3. Batu Bata/Conblok" selected>3. Batu Bata/Conblok</option>
+                            <option value="4. Kayu">4. Kayu</option>
+                            <option value="5. Seng">5. Seng</option>
+                            <option value="6. Tidak Ada">6. Tidak Ada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">15. LANTAI</label>
+                        <select id="bng_lantai_mat" class="form-input">
+                            <option value="1. Marmer">1. Marmer</option>
+                            <option value="2. Keramik" selected>2. Keramik</option>
+                            <option value="3. Teraso">3. Teraso</option>
+                            <option value="4. Ubin PC/Papan">4. Ubin PC/Papan</option>
+                            <option value="5. Semen">5. Semen</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">16. LANGIT-LANGIT</label>
+                        <select id="bng_langit" class="form-input">
+                            <option value="1. Akustik/Jati">1. Akustik/Jati</option>
+                            <option value="2. Triplek/Asbes/Bambu" selected>2. Triplek/Asbes/Bambu</option>
+                            <option value="3. Tidak Ada">3. Tidak Ada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- B. FASILITAS -->
+                <div class="spop-header-bar">B. Fasilitas Bangunan</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="form-label">17. JML AC (Split / Window)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="fas_ac_split" placeholder="Split" class="form-input text-xs">
+                            <input type="number" id="fas_ac_window" placeholder="Window" class="form-input text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">18. AC SENTRAL</label>
+                        <select id="fas_ac_sentral" class="form-input">
+                            <option value="2. Tidak Ada" selected>2. Tidak Ada</option>
+                            <option value="1. Ada">1. Ada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">19. LUAS KOLAM RENANG (M²)</label>
+                        <input type="number" id="fas_kolam" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">20. PERKERASAN HALAMAN (M²)</label>
+                        <input type="number" id="fas_halaman" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">21. JML LAPANGAN TENIS</label>
+                        <input type="number" id="fas_tenis" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">22. JML LIFT (Penumpang/Brg)</label>
+                        <input type="number" id="fas_lift" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">23. JML TANGGA BERJALAN</label>
+                        <input type="number" id="fas_eskalator" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">24. PANJANG & BAHAN PAGAR</label>
+                        <div class="flex gap-1.5">
+                            <input type="number" id="fas_pagar_pjg" placeholder="Pjg(m)" class="form-input text-xs w-1/2">
+                            <select id="fas_pagar_bhn" class="form-input text-xs w-1/2">
+                                <option value="-">-</option>
+                                <option value="1. Baja/Besi">1. Baja/Besi</option>
+                                <option value="2. Bata/Batako">2. Bata/Batako</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">25. PEMADAM KEBAKARAN</label>
+                        <select id="fas_damkar" class="form-input">
+                            <option value="Tidak Ada">Tidak Ada</option>
+                            <option value="1. Hydrant">1. Hydrant</option>
+                            <option value="2. Sprinkler">2. Sprinkler</option>
+                            <option value="3. Fire Alarm">3. Fire Alarm</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">26. JML SALURAN PES. PABX</label>
+                        <input type="number" id="fas_pabx" placeholder="0" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">27. KEDALAMAN SUMUR ARTESIS (M)</label>
+                        <input type="number" id="fas_sumur" placeholder="0" class="form-input">
+                    </div>
+                </div>
+
+                <!-- C & D. DATA TAMBAHAN BANGUNAN NON-STANDARD -->
+                <div class="spop-header-bar">C & D. Data Tambahan Untuk JPB Tertentu / Non-Standard</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="form-label">Kelas Bangunan (JPB 2/4/5/6/13/16)</label>
+                        <select id="nonstd_kelas" class="form-input">
+                            <option value="-">- Bukan Non-Standard -</option>
+                            <option value="Kelas 1">Kelas 1</option>
+                            <option value="Kelas 2">Kelas 2</option>
+                            <option value="Kelas 3">Kelas 3</option>
+                            <option value="Kelas 4">Kelas 4</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Tinggi Kolom / Lebar Bentang (JPB 3/8)</label>
+                        <input type="text" id="nonstd_pabrik" placeholder="Contoh: Kolom 6m / Bentang 12m" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Kapasitas Tangki / Jml Kamar Hotel</label>
+                        <input type="text" id="nonstd_khusus" placeholder="Isi jika Tangki / Hotel / Apartemen" class="form-input">
+                    </div>
+                </div>
+
+                <!-- E. PENILAIAN INDIVIDUAL -->
+                <div class="spop-header-bar">E. Penilaian Individual (x 1000 Rp)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">52. NILAI SISTEM (Rp)</label>
+                        <input type="number" id="nilai_sistem" placeholder="0" class="form-input text-right font-mono">
+                    </div>
+                    <div>
+                        <label class="form-label">53. NILAI INDIVIDUAL (Rp)</label>
+                        <input type="number" id="nilai_individual" placeholder="0" class="form-input text-right font-mono">
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
+        <!-- =====================================================================
+             TAB 3: DAFTAR DATA TERSIMPAN (SESI INI)
+             ===================================================================== -->
+        <div id="tab-rekap" class="tab-content hidden bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-6 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Daftar Pencatatan SPOP Tersimpan</h2>
+                    <p class="text-xs text-slate-500">Data yang tersimpan di sesi ini dapat dimuat kembali atau di-export sekaligus ke Excel.</p>
+                </div>
+                <button onclick="exportAllToExcel()" class="bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold shadow flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel"></i> Export Semua Data ke Excel
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
+                            <th class="p-3">No. Form</th>
+                            <th class="p-3">NOP</th>
+                            <th class="p-3">Nama Subjek Pajak</th>
+                            <th class="p-3">Letak Objek Pajak</th>
+                            <th class="p-3 text-right">L. Tanah</th>
+                            <th class="p-3 text-right">L. Bng</th>
+                            <th class="p-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="saved-table-body" class="divide-y divide-slate-200">
+                        <tr>
+                            <td colspan="7" class="p-6 text-center text-slate-400 text-sm">Belum ada data SPOP yang disimpan. Silakan isi formulir lalu klik <strong>Simpan Data</strong>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. STATE MANAGEMENT ---
+        let savedRecords = [];
+
+        // --- 2. TAB SWITCHING ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-blue-900', 'text-white');
+
+            if (tabId === 'tab-spop') {
+                resizeCanvas();
+            }
+        }
+
+        // --- 3. TOAST NOTIFICATION ---
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-msg');
+
+            msg.textContent = message;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-emerald-400';
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- 4. CANVAS SKET / DENAH LOKASI ---
+        const canvas = document.getElementById('sketCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                // Save current drawing
+                const tempImage = canvas.toDataURL();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = '#0f172a';
+                
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0);
+                img.src = tempImage;
+            }
+        }
+
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            // Set default dates to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('ttd_sp_tgl').value = today;
+            document.getElementById('pendata_tgl').value = today;
+        });
+        window.addEventListener('resize', resizeCanvas);
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseout', stopDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDraw);
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // --- 5. COLLECT FORM DATA ---
+        function collectFormData() {
+            const getRadio = (name) => {
+                const el = document.querySelector(`input[name="${name}"]:checked`);
+                return el ? el.value : '-';
+            };
+
+            const nopFull = `${document.getElementById('nop_prov').value}.${document.getElementById('nop_kab').value}.${document.getElementById('nop_kec').value}.${document.getElementById('nop_kel').value}.${document.getElementById('nop_blok').value}-${document.getElementById('nop_urut').value}.${document.getElementById('nop_kode').value}`;
+
+            return {
+                id: Date.now(),
+                no_formulir: document.getElementById('no_formulir').value || '-',
+                jenis_transaksi: getRadio('jenis_transaksi'),
+                nop: nopFull,
+                nop_parts: {
+                    prov: document.getElementById('nop_prov').value,
+                    kab: document.getElementById('nop_kab').value,
+                    kec: document.getElementById('nop_kec').value,
+                    kel: document.getElementById('nop_kel').value,
+                    blok: document.getElementById('nop_blok').value,
+                    urut: document.getElementById('nop_urut').value,
+                    kode: document.getElementById('nop_kode').value,
+                },
+                nop_bersama: document.getElementById('nop_bersama').value || '-',
+                nop_asal: document.getElementById('nop_asal').value || '-',
+                no_sppt_lama: document.getElementById('no_sppt_lama').value || '-',
+                // Letak OP
+                op_jalan: document.getElementById('op_jalan').value || '-',
+                op_blok_kav: document.getElementById('op_blok_kav').value || '-',
+                op_kelurahan: document.getElementById('op_kelurahan').value || '-',
+                op_rw: document.getElementById('op_rw').value || '-',
+                op_rt: document.getElementById('op_rt').value || '-',
+                // Subjek Pajak
+                sp_status: getRadio('sp_status'),
+                sp_pekerjaan: getRadio('sp_pekerjaan'),
+                sp_nama: document.getElementById('sp_nama').value || '-',
+                sp_ktp: document.getElementById('sp_ktp').value || '-',
+                sp_jalan: document.getElementById('sp_jalan').value || '-',
+                sp_kelurahan: document.getElementById('sp_kelurahan').value || '-',
+                sp_rw: document.getElementById('sp_rw').value || '-',
+                sp_rt: document.getElementById('sp_rt').value || '-',
+                sp_kab_kodepos: document.getElementById('sp_kab_kodepos').value || '-',
+                // Tanah
+                tanah_luas: document.getElementById('tanah_luas').value || '0',
+                tanah_znt: document.getElementById('tanah_znt').value || '-',
+                tanah_jenis: document.getElementById('tanah_jenis').value,
+                jumlah_bangunan: document.getElementById('jumlah_bangunan').value || '0',
+                // TTD & Petugas
+                ttd_sp_nama: document.getElementById('ttd_sp_nama').value || '-',
+                ttd_sp_tgl: document.getElementById('ttd_sp_tgl').value || '-',
+                pendata_tgl: document.getElementById('pendata_tgl').value || '-',
+                pendata_nama: document.getElementById('pendata_nama').value || '-',
+                pendata_nip: document.getElementById('pendata_nip').value || '-',
+                pejabat_tgl: document.getElementById('pejabat_tgl').value || '-',
+                pejabat_nama: document.getElementById('pejabat_nama').value || '-',
+                pejabat_nip: document.getElementById('pejabat_nip').value || '-',
+                // Batas
+                batas_utara: document.getElementById('batas_utara').value || '-',
+                batas_selatan: document.getElementById('batas_selatan').value || '-',
+                batas_timur: document.getElementById('batas_timur').value || '-',
+                batas_barat: document.getElementById('batas_barat').value || '-',
+                sket_img: canvas.toDataURL(),
+                // LSPOP Bangunan
+                lspop_jml_bng: document.getElementById('lspop_jml_bng').value || '0',
+                lspop_bng_ke: document.getElementById('lspop_bng_ke').value || '0',
+                bng_jpb: document.getElementById('bng_jpb').value,
+                bng_luas: document.getElementById('bng_luas').value || '0',
+                bng_lantai: document.getElementById('bng_lantai').value || '1',
+                bng_thn_bangun: document.getElementById('bng_thn_bangun').value || '-',
+                bng_thn_renov: document.getElementById('bng_thn_renov').value || '-',
+                bng_listrik: document.getElementById('bng_listrik').value || '0',
+                bng_kondisi: document.getElementById('bng_kondisi').value,
+                bng_konstruksi: document.getElementById('bng_konstruksi').value,
+                bng_atap: document.getElementById('bng_atap').value,
+                bng_dinding: document.getElementById('bng_dinding').value,
+                bng_lantai_mat: document.getElementById('bng_lantai_mat').value,
+                bng_langit: document.getElementById('bng_langit').value,
+                // Fasilitas
+                fas_ac_split: document.getElementById('fas_ac_split').value || '0',
+                fas_ac_window: document.getElementById('fas_ac_window').value || '0',
+                fas_ac_sentral: document.getElementById('fas_ac_sentral').value,
+                fas_kolam: document.getElementById('fas_kolam').value || '0',
+                fas_halaman: document.getElementById('fas_halaman').value || '0',
+                fas_tenis: document.getElementById('fas_tenis').value || '0',
+                fas_lift: document.getElementById('fas_lift').value || '0',
+                fas_eskalator: document.getElementById('fas_eskalator').value || '0',
+                fas_pagar_pjg: document.getElementById('fas_pagar_pjg').value || '0',
+                fas_pagar_bhn: document.getElementById('fas_pagar_bhn').value,
+                fas_damkar: document.getElementById('fas_damkar').value,
+                fas_pabx: document.getElementById('fas_pabx').value || '0',
+                fas_sumur: document.getElementById('fas_sumur').value || '0',
+                // Non Standard & Penilaian
+                nonstd_kelas: document.getElementById('nonstd_kelas').value,
+                nonstd_pabrik: document.getElementById('nonstd_pabrik').value || '-',
+                nonstd_khusus: document.getElementById('nonstd_khusus').value || '-',
+                nilai_sistem: document.getElementById('nilai_sistem').value || '0',
+                nilai_individual: document.getElementById('nilai_individual').value || '0'
+            };
+        }
+
+        // --- 6. SAVE & MANAGE RECORDS ---
+        function saveToMemory() {
+            const data = collectFormData();
+            if (!data.sp_nama || data.sp_nama === '-') {
+                showToast('Harap isi Nama Subjek Pajak terlebih dahulu!', true);
+                return;
+            }
+            savedRecords.push(data);
+            updateSavedTable();
+            showToast('Data SPOP berhasil disimpan ke daftar!');
+        }
+
+        function updateSavedTable() {
+            document.getElementById('saved-count').textContent = savedRecords.length;
+            const tbody = document.getElementById('saved-table-body');
+            
+            if (savedRecords.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Belum ada data SPOP yang disimpan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = savedRecords.map((item, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono text-xs font-bold">${item.no_formulir}</td>
+                    <td class="p-3 font-mono text-xs">${item.nop}</td>
+                    <td class="p-3 font-semibold">${item.sp_nama}</td>
+                    <td class="p-3 text-xs">${item.op_jalan}, ${item.op_kelurahan}</td>
+                    <td class="p-3 text-right font-mono">${item.tanah_luas} m²</td>
+                    <td class="p-3 text-right font-mono">${item.bng_luas} m²</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteRecord(${idx})" class="text-red-600 hover:text-red-800 text-xs font-medium px-2 py-1 rounded bg-red-50">
+                            <i class="fa-solid fa-trash"></i> Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteRecord(index) {
+            savedRecords.splice(index, 1);
+            updateSavedTable();
+            showToast('Data dihapus dari daftar.');
+        }
+
+        function resetForm() {
+            document.getElementById('spopForm').reset();
+            document.getElementById('nop_prov').value = '35';
+            document.getElementById('nop_kab').value = '11';
+            document.getElementById('sp_kab_kodepos').value = 'KABUPATEN BONDOWOSO - 68211';
+            clearCanvas();
+            showToast('Formulir telah dibersihkan.');
+        }
+
+        // --- 7. EXPORT TO PDF (BROWSER PRINT) ---
+        function exportToPDF() {
+            showToast('Menyiapkan tampilan Cetak / Simpan sebagai PDF...');
+            setTimeout(() => {
+                window.print();
+            }, 400);
+        }
+
+        // --- 8. EXPORT TO WORD (.DOC) ---
+        function exportToWord() {
+            const d = collectFormData();
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>SPOP BAPENDA Bondowoso</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 10pt; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+                    th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+                    .header { background-color: #d9e1f2; font-weight: bold; }
+                    .title { text-align: center; font-weight: bold; font-size: 12pt; border: none; }
+                </style>
+                </head>
+                <body>
+                    <div class="title">
+                        PEMERINTAH KABUPATEN BONDOWOSO<br>
+                        BADAN PENDAPATAN DAERAH<br>
+                        SURAT PEMBERITAHUAN OBJEK PAJAK (SPOP)
+                    </div>
+                    <p><strong>No. Formulir:</strong> ${d.no_formulir} | <strong>Jenis Transaksi:</strong> ${d.jenis_transaksi}</p>
+                    
+                    <table>
+                        <tr><td width="30%"><strong>2. NOP</strong></td><td>${d.nop}</td></tr>
+                        <tr><td><strong>3. NOP Bersama</strong></td><td>${d.nop_bersama}</td></tr>
+                        <tr class="header"><td colspan="2">A. INFORMASI TAMBAHAN UNTUK DATA BARU</td></tr>
+                        <tr><td>4. NOP Asal</td><td>${d.nop_asal}</td></tr>
+                        <tr><td>5. No. SPPT Lama</td><td>${d.no_sppt_lama}</td></tr>
+                        <tr class="header"><td colspan="2">B. DATA LETAK OBJEK PAJAK</td></tr>
+                        <tr><td>6. Nama Jalan</td><td>${d.op_jalan}</td></tr>
+                        <tr><td>7. Blok / Kav / Nomor</td><td>${d.op_blok_kav}</td></tr>
+                        <tr><td>8. Kelurahan / Desa</td><td>${d.op_kelurahan} (RT: ${d.op_rt} / RW: ${d.op_rw})</td></tr>
+                        <tr class="header"><td colspan="2">C. DATA SUBJEK PAJAK</td></tr>
+                        <tr><td>11. Status / 12. Pekerjaan</td><td>${d.sp_status} / ${d.sp_pekerjaan}</td></tr>
+                        <tr><td>13. Nama Subjek Pajak</td><td><strong>${d.sp_nama}</strong></td></tr>
+                        <tr><td>21. Nomor KTP / NIK</td><td>${d.sp_ktp}</td></tr>
+                        <tr><td>15-20. Alamat Subjek Pajak</td><td>${d.sp_jalan}, Kel/Desa ${d.sp_kelurahan}, RT ${d.sp_rt}/RW ${d.sp_rw}, ${d.sp_kab_kodepos}</td></tr>
+                        <tr class="header"><td colspan="2">D. DATA TANAH & E. DATA BANGUNAN</td></tr>
+                        <tr><td>22. Luas Tanah</td><td>${d.tanah_luas} m² (ZNT: ${d.tanah_znt})</td></tr>
+                        <tr><td>24. Jenis Tanah</td><td>${d.tanah_jenis}</td></tr>
+                        <tr><td>25. Jumlah Bangunan</td><td>${d.jumlah_bangunan} Unit</td></tr>
+                    </table>
+
+                    <table>
+                        <tr class="header"><td colspan="2">LAMPIRAN SPOP (LSPOP) - RINCIAN BANGUNAN KE-${d.lspop_bng_ke}</td></tr>
+                        <tr><td width="35%">5. Jenis Penggunaan Bangunan</td><td>${d.bng_jpb}</td></tr>
+                        <tr><td>6. Luas Bangunan / 7. Jml Lantai</td><td>${d.bng_luas} m² / ${d.bng_lantai} Lantai</td></tr>
+                        <tr><td>8. Thn Dibangun / 9. Renovasi</td><td>${d.bng_thn_bangun} / ${d.bng_thn_renov}</td></tr>
+                        <tr><td>10. Daya Listrik</td><td>${d.bng_listrik} Watt</td></tr>
+                        <tr><td>11. Kondisi / 12. Konstruksi</td><td>${d.bng_kondisi} / ${d.bng_konstruksi}</td></tr>
+                        <tr><td>13. Atap / 14. Dinding</td><td>${d.bng_atap} / ${d.bng_dinding}</td></tr>
+                        <tr><td>15. Lantai / 16. Langit-langit</td><td>${d.bng_lantai_mat} / ${d.bng_langit}</td></tr>
+                        <tr><td>Fasilitas Utama</td><td>AC Split: ${d.fas_ac_split}, AC Window: ${d.fas_ac_window}, AC Sentral: ${d.fas_ac_sentral}, Kolam: ${d.fas_kolam} m², Perkerasan: ${d.fas_halaman} m², Pagar: ${d.fas_pagar_pjg} m (${d.fas_pagar_bhn})</td></tr>
+                    </table>
+
+                    <table>
+                        <tr class="header">
+                            <th width="33%">Subjek Pajak / Kuasa</th>
+                            <th width="33%">Petugas Pendata</th>
+                            <th width="34%">Pejabat Berwenang</th>
+                        </tr>
+                        <tr>
+                            <td height="60" valign="bottom">Nama: ${d.ttd_sp_nama}<br>Tgl: ${d.ttd_sp_tgl}</td>
+                            <td valign="bottom">Nama: ${d.pendata_nama}<br>NIP: ${d.pendata_nip}<br>Tgl: ${d.pendata_tgl}</td>
+                            <td valign="bottom">Nama: ${d.pejabat_nama}<br>NIP: ${d.pejabat_nip}<br>Tgl: ${d.pejabat_tgl}</td>
+                        </tr>
+                    </table>
+                    <p><strong>Batas Objek Pajak:</strong> Utara: ${d.batas_utara} | Selatan: ${d.batas_selatan} | Timur: ${d.batas_timur} | Barat: ${d.batas_barat}</p>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `SPOP_${d.sp_nama.replace(/\s+/g, '_')}_${d.no_formulir}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File Microsoft Word (.doc) berhasil diunduh!');
+        }
+
+        // --- 9. EXPORT TO EXCEL (.XLSX) ---
+        function formatRowForExcel(d) {
+            return {
+                "No Formulir": d.no_formulir,
+                "Jenis Transaksi": d.jenis_transaksi,
+                "NOP": d.nop,
+                "NOP Bersama": d.nop_bersama,
+                "NOP Asal": d.nop_asal,
+                "No SPPT Lama": d.no_sppt_lama,
+                "Letak OP - Jalan": d.op_jalan,
+                "Letak OP - Blok/No": d.op_blok_kav,
+                "Letak OP - Kel/Desa": d.op_kelurahan,
+                "Letak OP - RW": d.op_rw,
+                "Letak OP - RT": d.op_rt,
+                "Status Subjek Pajak": d.sp_status,
+                "Pekerjaan": d.sp_pekerjaan,
+                "Nama Subjek Pajak": d.sp_nama,
+                "NIK / No KTP": d.sp_ktp,
+                "Alamat Subjek Pajak": d.sp_jalan,
+                "Kel/Desa Subjek Pajak": d.sp_kelurahan,
+                "Kab/Kota & Kode Pos": d.sp_kab_kodepos,
+                "Luas Tanah (m2)": Number(d.tanah_luas),
+                "ZNT": d.tanah_znt,
+                "Jenis Tanah": d.tanah_jenis,
+                "Jumlah Bangunan": Number(d.jumlah_bangunan),
+                "JPB": d.bng_jpb,
+                "Luas Bangunan (m2)": Number(d.bng_luas),
+                "Jumlah Lantai": Number(d.bng_lantai),
+                "Tahun Dibangun": d.bng_thn_bangun,
+                "Tahun Renovasi": d.bng_thn_renov,
+                "Daya Listrik (Watt)": Number(d.bng_listrik),
+                "Kondisi Bangunan": d.bng_kondisi,
+                "Konstruksi": d.bng_konstruksi,
+                "Atap": d.bng_atap,
+                "Dinding": d.bng_dinding,
+                "Lantai": d.bng_lantai_mat,
+                "Langit-Langit": d.bng_langit,
+                "AC Split": Number(d.fas_ac_split),
+                "AC Window": Number(d.fas_ac_window),
+                "AC Sentral": d.fas_ac_sentral,
+                "Luas Kolam Renang (m2)": Number(d.fas_kolam),
+                "Perkerasan Halaman (m2)": Number(d.fas_halaman),
+                "Panjang Pagar (m)": Number(d.fas_pagar_pjg),
+                "Bahan Pagar": d.fas_pagar_bhn,
+                "Nama Pendata": d.pendata_nama,
+                "NIP Pendata": d.pendata_nip,
+                "Tgl Pendataan": d.pendata_tgl
+            };
+        }
+
+        function exportToExcel() {
+            const d = collectFormData();
+            const worksheet = XLSX.utils.json_to_sheet([formatRowForExcel(d)]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data SPOP");
+            XLSX.writeFile(workbook, `SPOP_${d.sp_nama.replace(/\s+/g, '_')}.xlsx`);
+            showToast('File Microsoft Excel (.xlsx) berhasil diunduh!');
+        }
+
+        function exportAllToExcel() {
+            if (savedRecords.length === 0) {
+                showToast('Belum ada data tersimpan untuk di-export!', true);
+                return;
+            }
+            const rows = savedRecords.map(formatRowForExcel);
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap SPOP Bondowoso");
+            XLSX.writeFile(workbook, `Rekap_SPOP_BAPENDA_Bondowoso.xlsx`);
+            showToast('Seluruh data SPOP berhasil di-export ke Excel!');
+        }
+    </script>
+</body>
+</html>
