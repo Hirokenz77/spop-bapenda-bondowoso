@@ -1,1 +1,9 @@
-
+{
+  "appId": "go.id.bondowosokab.bapenda.spop",
+  "appName": "SPOP BAPENDA Bondowoso",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
