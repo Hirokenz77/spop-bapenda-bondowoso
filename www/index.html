@@ -242,6 +242,9 @@
                 <button onclick="switchTab('rekap')" id="btn-tab-rekap" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap">
                     <i class="fa-solid fa-table-list"></i> 3. REKAP DATA TERSIMPAN
                 </button>
+                <button onclick="switchTab('lhp')" id="btn-tab-lhp" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-file-signature text-amber-400"></i> 4. LHP & BERITA ACARA (OTOMATIS)
+                </button>
             </div>
         </div>
     </header>
@@ -1024,99 +1027,252 @@
                 </div>
             </div>
 
+            <!-- ===================================================================== -->
+            <!-- TAB 4: LAPORAN HASIL PENELITIAN (LHP) & BERITA ACARA (BAPENDA)        -->
+            <!-- ===================================================================== -->
+            <div id="tab-lhp" class="tab-content hidden">
+                <!-- Panel Kontrol Konfigurasi LHP & Berita Acara (Tidak ikut tercetak) -->
+                <div class="no-print bg-slate-900 text-white rounded-xl p-4 mb-6 shadow-md border border-slate-700">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-700">
+                        <div>
+                            <h2 class="font-bold text-sm md:text-base text-amber-300 flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> GENERATOR OTOMATIS LHP & BERITA ACARA PBB-P2
+                            </h2>
+                            <p class="text-xs text-slate-300">Data Subjek Pajak, NOP, Alamat, Luas Bumi & Bangunan ditarik otomatis dari Tab 1 (SPOP) & Tab 2 (LSPOP).</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="syncSpopToLhp()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-2 rounded shadow flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-rotate"></i> Tarik Ulang Data SPOP
+                            </button>
+                            <button type="button" onclick="exportLhpToWord()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded shadow flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-file-word"></i> Download Word (.doc)
+                            </button>
+                            <button type="button" onclick="exportToPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded shadow flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-print"></i> Cetak / PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Pengaturan Variabel Pelayanan & LHP -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Jenis Laporan Hasil Penelitian (LHP)</label>
+                            <select id="lhp_jenis" onchange="updateLhpTemplate()" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white font-semibold focus:border-amber-400 focus:outline-none">
+                                <optgroup label="Pendaftaran & Mutasi">
+                                    <option value="OP_BARU">1. Pendaftaran Obyek Pajak Baru (Perorangan)</option>
+                                    <option value="OP_BARU_KOLEKTIF">2. Pendaftaran Obyek Pajak Baru (Kolektif)</option>
+                                    <option value="MUTASI_SELURUHNYA">3. Mutasi Seluruhnya Obyek & Subyek Pajak</option>
+                                    <option value="MUTASI_SELURUHNYA_KOLEKTIF">4. Mutasi Seluruhnya (Kolektif)</option>
+                                    <option value="MUTASI_SEBAGIAN">5. Mutasi Sebagian (Pecah Bidang Perorangan)</option>
+                                    <option value="MUTASI_SEBAGIAN_KOLEKTIF">6. Mutasi Sebagian (Kolektif / Pecah Banyak)</option>
+                                    <option value="PENGGABUNGAN">7. Mutasi Seluruhnya (Penggabungan SPPT)</option>
+                                </optgroup>
+                                <optgroup label="Pembetulan, Pembatalan, Pengurangan & Keberatan">
+                                    <option value="PEMBETULAN">8. Pembetulan SPPT PBB (Perorangan)</option>
+                                    <option value="PEMBETULAN_KOLEKTIF">9. Pembetulan SPPT PBB (Kolektif)</option>
+                                    <option value="PEMBATALAN">10. Pembatalan SPPT PBB Tidak Benar (Perorangan)</option>
+                                    <option value="PEMBATALAN_KOLEKTIF">11. Pembatalan SPPT PBB Tidak Benar (Kolektif)</option>
+                                    <option value="PENGURANGAN">12. Pengurangan PBB (Perorangan)</option>
+                                    <option value="PENGURANGAN_KOLEKTIF">13. Pengurangan PBB (Kolektif)</option>
+                                    <option value="KEBERATAN">14. Keberatan PBB Secara Perseorangan</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Mode Tampilan Cetak</label>
+                            <select id="lhp_mode_cetak" onchange="toggleLhpBaVisibility()" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white font-semibold focus:border-amber-400 focus:outline-none">
+                                <option value="BOTH">LHP + Berita Acara (Lengkap 2 Dokumen)</option>
+                                <option value="LHP_ONLY">Hanya Laporan Hasil Penelitian (LHP)</option>
+                                <option value="BA_ONLY">Hanya Berita Acara Verifikasi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Nomor LHP</label>
+                            <input type="text" id="lhp_nomor" oninput="renderLhpPreview()" value="973/ 0148.OB.LHP-P /430.10.2/2026" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Nomor Berita Acara (BA)</label>
+                            <input type="text" id="ba_nomor" oninput="renderLhpPreview()" value="900/ 0001 /BA/430.10.02/2026" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Nomor Pelayanan / Tanda Terima</label>
+                            <input type="text" id="lhp_no_pelayanan" oninput="renderLhpPreview()" value="2026.0004.442.01" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Tanggal Tanda Terima Pelayanan</label>
+                            <input type="date" id="lhp_tgl_terima" onchange="renderLhpPreview()" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Tanggal Penelitian / Verifikasi</label>
+                            <input type="date" id="lhp_tgl_penelitian" onchange="renderLhpPreview()" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Tahun Pajak Penerbitan SPPT</label>
+                            <input type="number" id="lhp_tahun_pajak" oninput="renderLhpPreview()" value="2026" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                    </div>
+
+                    <!-- Kolom Tambahan Dinamis untuk Mutasi / Pembetulan / Pembatalan / Pengurangan -->
+                    <div id="lhp-extra-fields" class="mt-3 pt-3 border-t border-slate-700 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div>
+                            <label class="block text-amber-300 font-semibold mb-1" id="lbl_nop_lama">NOP Induk / Lama / Berbatasan</label>
+                            <input type="text" id="lhp_nop_lama" oninput="renderLhpPreview()" placeholder="35.11.xxx.xxx.xxx.xxxx.0" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-amber-300 font-semibold mb-1" id="lbl_nama_lama">Nama WP Lama / Kepala Desa Kolektif</label>
+                            <input type="text" id="lhp_nama_lama" oninput="renderLhpPreview()" placeholder="Nama WP Lama / Desa Pemohon" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-amber-300 font-semibold mb-1" id="lbl_bumi_lama">Luas Bumi Lama / Jml SPPT Kolektif</label>
+                            <input type="number" id="lhp_bumi_lama" oninput="renderLhpPreview()" value="0" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-amber-300 font-semibold mb-1" id="lbl_bng_lama">Luas Bangunan Lama / SPPT (m²)</label>
+                            <input type="number" id="lhp_bng_lama" oninput="renderLhpPreview()" value="0" class="w-full bg-slate-800 border border-slate-600 rounded px-2.5 py-1.5 text-white mono-font">
+                        </div>
+                    </div>
+
+                    <!-- Input Khusus Pembatalan / Pengurangan / Keberatan -->
+                    <div id="lhp-khusus-fields" class="hidden mt-3 pt-3 border-t border-slate-700 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div>
+                            <label class="block text-rose-300 font-semibold mb-1" id="lbl_khusus_1">Alasan Pembatalan / Pengurangan</label>
+                            <input type="text" id="lhp_alasan_khusus" oninput="renderLhpPreview()" value="Tidak Ada Objek Pajak / WP Pensiunan Tidak Mampu" class="w-full bg-slate-800 border border-slate-600 rounded px-2 py-1.5 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-rose-300 font-semibold mb-1" id="lbl_khusus_2">PBB Terutang Semula (Rp)</label>
+                            <input type="text" id="lhp_pbb_semula" oninput="renderLhpPreview()" value="0" class="w-full bg-slate-800 border border-slate-600 rounded px-2 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-rose-300 font-semibold mb-1" id="lbl_khusus_3">PBB Usulan / Persentase Pengurangan</label>
+                            <input type="text" id="lhp_pbb_usulan" oninput="renderLhpPreview()" value="25% / 30% / 35%" class="w-full bg-slate-800 border border-slate-600 rounded px-2 py-1.5 text-white mono-font">
+                        </div>
+                        <div>
+                            <label class="block text-rose-300 font-semibold mb-1">Keputusan Penelitian</label>
+                            <select id="lhp_keputusan" onchange="renderLhpPreview()" class="w-full bg-slate-800 border border-slate-600 rounded px-2 py-1.5 text-white font-semibold">
+                                <option value="MENGABULKAN SELURUHNYA">MENGABULKAN SELURUHNYA</option>
+                                <option value="MENGABULKAN SEBAGIAN">MENGABULKAN SEBAGIAN</option>
+                                <option value="MENOLAK">MENOLAK</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Pejabat Penandatangan (Sesuai Dokumen BAPENDA Bondowoso) -->
+                    <div class="mt-3 pt-3 border-t border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-800/70 p-2 rounded border border-slate-700">
+                            <span class="block text-amber-300 font-bold mb-1">1. Petugas Peneliti</span>
+                            <input type="text" id="ttd_peneliti_nama" oninput="renderLhpPreview()" value="LUTFI" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white font-semibold mb-1">
+                            <input type="text" id="ttd_peneliti_nip" oninput="renderLhpPreview()" value="NIP. 19810203 200901 1 002" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-300 mono-font text-[11px]">
+                        </div>
+                        <div class="bg-slate-800/70 p-2 rounded border border-slate-700">
+                            <span class="block text-amber-300 font-bold mb-1">2. Kasi Intensifikasi & Ekstensifikasi</span>
+                            <input type="text" id="ttd_kasi_nama" oninput="renderLhpPreview()" value="DWI PRASYATIO WIBOWO, S.Kom" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white font-semibold mb-1">
+                            <input type="text" id="ttd_kasi_nip" oninput="renderLhpPreview()" value="NIP. 19770607 200801 1 028" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-300 mono-font text-[11px]">
+                        </div>
+                        <div class="bg-slate-800/70 p-2 rounded border border-slate-700">
+                            <span class="block text-amber-300 font-bold mb-1">3. Kepala Bidang PBB dan BPHTB</span>
+                            <input type="text" id="ttd_kabid_nama" oninput="renderLhpPreview()" value="ERIKA RACHMAWATI, S.Sos, MM" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white font-semibold mb-1">
+                            <input type="text" id="ttd_kabid_nip" oninput="renderLhpPreview()" value="NIP. 19780429 200212 2 005" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-300 mono-font text-[11px]">
+                        </div>
+                    </div>
+
+                    <!-- Opsi Unggah Logo Kop LHP Custom (Jika ingin mengganti dengan file PNG/JPG) -->
+                    <div class="mt-3 pt-2.5 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-300"><i class="fa-solid fa-shield-halved text-amber-400 mr-1"></i> Lambang Pemkab Bondowoso (*Swasthi Bhuwana Krta*) sudah terpasang otomatis di Kop LHP & Berita Acara.</span>
+                        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 px-3 py-1 rounded font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-upload"></i> Ganti File Logo Kop LHP (Opsional)
+                            <input type="file" accept="image/*" onchange="replaceLhpLogo(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- AREA DOKUMEN RESMI YANG SIAP CETAK / EXPORT WORD -->
+                <div id="lhp-ba-printable-area" class="space-y-8 text-black" style="font-family: 'Times New Roman', Times, serif;">
+                    <!-- DOKUMEN 1: LAPORAN HASIL PENELITIAN (LHP) -->
+                    <div id="doc-lhp-container" class="border border-slate-300 p-6 md:p-10 bg-white shadow-sm">
+                        <!-- Konten LHP dirender dinamis oleh JavaScript -->
+                    </div>
+
+                    <!-- DOKUMEN 2: BERITA ACARA VERIFIKASI ADMINISTRASI KANTOR / LAPANGAN -->
+                    <div id="doc-ba-container" class="border border-slate-300 p-6 md:p-10 bg-white shadow-sm" style="page-break-before: always;">
+                        <!-- Konten Berita Acara dirender dinamis oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: INTERAKSI KOTAK, CANVAS DENAH, LHP, EXCEL & WORD    -->
+    <!-- ===================================================================== -->
     <script>
-        // --- 1. STATE MANAGEMENT ---
+        // State Global
         let savedRecords = [];
-        let uploadedDocs = []; // Menyimpan array objek { id, title, dataUrl, fileName }
+        let uploadedDocs = []; // Menyimpan lampiran gambar (Sertipikat, AJB, KTP, dll)
+        let customLhpLogoDataUrl = ''; // Menyimpan file gambar custom logo Kop LHP jika diunggah pengguna
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
 
-        // Ganti Logo Kop Surat dengan file JPG/PNG langsung jika dipilih petugas (Global Scope)
-        window.replaceKopLogo = function(event) {
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            initCharacterBoxes();
+            initCanvas();
+            setDefaultDates();
+            syncSpopToLhp();
+        };
+
+        // 0. Mengganti Logo Kop Surat dengan File JPG Pengguna (jika diunggah)
+        function replaceKopLogo(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                const svgEl = document.getElementById('kop-logo-svg');
                 const imgEl = document.getElementById('kop-logo-custom-img');
-                if (imgEl && svgEl) {
-                    imgEl.src = e.target.result;
-                    svgEl.classList.add('hidden');
-                    imgEl.classList.remove('hidden');
-                }
-                if (typeof showToast === 'function') {
-                    showToast('Logo kop surat berhasil diganti dengan gambar unggahan!');
-                }
+                const svgEl = document.getElementById('kop-logo-svg');
+                imgEl.src = e.target.result;
+                imgEl.classList.remove('hidden');
+                svgEl.classList.add('hidden');
+                showToast("Logo JPG berhasil dipasang pada Kop Surat!");
             };
             reader.readAsDataURL(file);
-        };
+        }
 
-        // --- 1B. HANDLE UPLOAD DOKUMEN PENDUKUNG (JPG/IMAGE) ---
+        function replaceLhpLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customLhpLogoDataUrl = e.target.result;
+                renderLhpPreview();
+                showToast("Logo Kop Surat LHP & Berita Acara berhasil diperbarui!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 0B. Unggah & Preview Dokumen Pendukung (Sertipikat, AJB, KTP, Foto Objek)
         function handleDocUpload(event) {
             const files = Array.from(event.target.files);
             if (!files.length) return;
 
             files.forEach(file => {
-                if (!file.type.startsWith('image/')) {
-                    showToast('Hanya file gambar (JPG/PNG) yang diperbolehkan!');
-                    return;
-                }
-
+                if (!file.type.startsWith('image/')) return;
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const maxDim = 1000;
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const c = canvas.getContext('2d');
-                        c.drawImage(img, 0, 0, w, h);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-
-                        const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
-                        uploadedDocs.push({
-                            id: Date.now() + Math.random(),
-                            title: cleanName || 'Dokumen Pendukung',
-                            fileName: file.name,
-                            dataUrl: compressedDataUrl
-                        });
-                        renderDocPreviews();
-                        showToast(`Berhasil melampirkan: ${file.name}`);
-                    };
-                    img.src = e.target.result;
+                    const defaultLabel = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ").toUpperCase();
+                    uploadedDocs.push({
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        caption: defaultLabel || "LAMPIRAN BUKTI KEPEMILIKAN",
+                        dataUrl: e.target.result
+                    });
+                    renderDocPreviews();
                 };
                 reader.readAsDataURL(file);
             });
-            event.target.value = '';
-        }
-
-        function updateDocTitle(id, newTitle) {
-            const doc = uploadedDocs.find(d => d.id === id);
-            if (doc) doc.title = newTitle;
-        }
-
-        function removeDoc(id) {
-            uploadedDocs = uploadedDocs.filter(d => d.id !== id);
-            renderDocPreviews();
-        }
-
-        function clearAllDocs() {
-            uploadedDocs = [];
-            renderDocPreviews();
-            showToast('Semua lampiran dokumen dihapus.');
+            event.target.value = "";
+            showToast(`${files.length} dokumen pendukung berhasil dilampirkan!`);
         }
 
         function renderDocPreviews() {
@@ -1125,48 +1281,61 @@
             const btnClear = document.getElementById('btn-clear-docs');
 
             if (uploadedDocs.length === 0) {
-                grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 btnClear.classList.add('hidden');
+                grid.innerHTML = "";
                 return;
             }
 
             emptyState.classList.add('hidden');
             btnClear.classList.remove('hidden');
-
             grid.innerHTML = uploadedDocs.map((doc, idx) => `
-                <div class="border border-slate-300 bg-white rounded-lg p-2.5 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[10px] font-bold bg-slate-800 text-white px-2 py-0.5 rounded">Lampiran #${idx + 1}</span>
-                            <button type="button" onclick="removeDoc(${doc.id})" class="no-print text-rose-600 hover:text-rose-800 text-xs font-bold" title="Hapus lampiran">
-                                <i class="fa-solid fa-xmark"></i> Hapus
-                            </button>
-                        </div>
-                        <div class="w-full h-44 bg-slate-100 rounded border border-slate-200 overflow-hidden flex items-center justify-center mb-2">
-                            <img src="${doc.dataUrl}" alt="${doc.title}" class="max-w-full max-h-full object-contain">
-                        </div>
+                <div class="border border-slate-300 rounded-lg bg-white p-2.5 shadow-sm flex flex-col justify-between">
+                    <div class="relative group overflow-hidden rounded border border-slate-200 bg-slate-100 h-44 flex items-center justify-center">
+                        <img src="${doc.dataUrl}" alt="${doc.caption}" class="max-h-full max-w-full object-contain">
+                        <button type="button" onclick="removeDoc(${idx})" class="no-print absolute top-1.5 right-1.5 bg-rose-600 hover:bg-rose-700 text-white w-6 h-6 rounded-full text-xs shadow flex items-center justify-center" title="Hapus Lampiran">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Keterangan Dokumen:</label>
-                        <input type="text" value="${doc.title}" oninput="updateDocTitle(${doc.id}, this.value)" placeholder="Contoh: Sertipikat SHM / AJB / KTP" class="w-full border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+                    <div class="mt-2">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase">Keterangan Lampiran ${idx + 1}:</label>
+                        <input type="text" value="${doc.caption}" onchange="updateDocCaption(${idx}, this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs font-bold uppercase text-slate-800 mt-0.5 focus:border-blue-600 focus:outline-none">
                     </div>
                 </div>
             `).join('');
         }
 
-        // --- 2. GENERATE KOTAK KARAKTER OTOMATIS (AUTO-ADVANCE INPUT) ---
+        function updateDocCaption(index, newCaption) {
+            if (uploadedDocs[index]) {
+                uploadedDocs[index].caption = newCaption.toUpperCase();
+            }
+        }
+
+        function removeDoc(index) {
+            uploadedDocs.splice(index, 1);
+            renderDocPreviews();
+            showToast("Lampiran dokumen dihapus.");
+        }
+
+        function clearAllDocs() {
+            uploadedDocs = [];
+            renderDocPreviews();
+            showToast("Semua lampiran dokumen dihapus.");
+        }
+
+        // 1. Membuat Kotak Input Karakter Otomatis (Auto-advance fokus ke kotak berikutnya)
         function initCharacterBoxes() {
-            document.querySelectorAll('[data-boxes]').forEach(container => {
+            const containers = document.querySelectorAll('[data-boxes]');
+            containers.forEach(container => {
                 const boxConfig = container.getAttribute('data-boxes').split(',').map(Number);
                 const defaultVal = container.getAttribute('data-default') || '';
                 const fieldName = container.getAttribute('data-field');
+                container.innerHTML = '';
 
                 let charIndex = 0;
                 boxConfig.forEach((count, groupIdx) => {
                     const groupSpan = document.createElement('span');
-                    groupSpan.className = 'inline-flex gap-[2px]';
-                    if (groupIdx > 0) groupSpan.classList.add('ml-1');
+                    groupSpan.className = 'inline-flex gap-0.5 items-center';
 
                     for (let i = 0; i < count; i++) {
                         const input = document.createElement('input');
@@ -1175,180 +1344,242 @@
                         input.className = 'char-box';
                         input.dataset.field = fieldName;
                         input.dataset.index = charIndex;
+
                         if (defaultVal[charIndex]) {
                             input.value = defaultVal[charIndex];
                         }
 
-                        input.addEventListener('input', (e) => {
-                            e.target.value = e.target.value.toUpperCase();
-                            if (e.target.value.length === 1) {
-                                const allInputs = Array.from(document.querySelectorAll('.char-box'));
-                                const currPos = allInputs.indexOf(e.target);
-                                if (currPos > -1 && currPos < allInputs.length - 1) {
-                                    allInputs[currPos + 1].focus();
+                        input.addEventListener('input', function(e) {
+                            this.value = this.value.toUpperCase();
+                            if (this.value.length === 1) {
+                                const allInputs = Array.from(container.querySelectorAll('input.char-box'));
+                                const nextIdx = allInputs.indexOf(this) + 1;
+                                if (nextIdx < allInputs.length) {
+                                    allInputs[nextIdx].focus();
                                 }
                             }
                         });
 
-                        input.addEventListener('keydown', (e) => {
-                            if (e.key === 'Backspace' && e.target.value === '') {
-                                const allInputs = Array.from(document.querySelectorAll('.char-box'));
-                                const currPos = allInputs.indexOf(e.target);
-                                if (currPos > 0) {
-                                    allInputs[currPos - 1].focus();
+                        input.addEventListener('keydown', function(e) {
+                            if (e.key === 'Backspace' && this.value === '') {
+                                const allInputs = Array.from(container.querySelectorAll('input.char-box'));
+                                const prevIdx = allInputs.indexOf(this) - 1;
+                                if (prevIdx >= 0) {
+                                    allInputs[prevIdx].focus();
                                 }
                             }
                         });
 
-                        input.addEventListener('paste', (e) => {
+                        input.addEventListener('paste', function(e) {
                             e.preventDefault();
-                            const pasteData = (e.clipboardData || window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g, '');
-                            const fieldInputs = Array.from(container.querySelectorAll('.char-box'));
-                            const startIdx = fieldInputs.indexOf(e.target);
-                            for (let j = 0; j < pasteData.length && (startIdx + j) < fieldInputs.length; j++) {
-                                fieldInputs[startIdx + j].value = pasteData[j];
+                            const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                            const allInputs = Array.from(container.querySelectorAll('input.char-box'));
+                            const startIdx = allInputs.indexOf(this);
+                            for (let j = 0; j < pasteData.length && (startIdx + j) < allInputs.length; j++) {
+                                allInputs[startIdx + j].value = pasteData[j];
                             }
                         });
 
                         groupSpan.appendChild(input);
                         charIndex++;
                     }
+
                     container.appendChild(groupSpan);
+
+                    if (groupIdx < boxConfig.length - 1) {
+                        const sep = document.createElement('span');
+                        sep.className = 'mx-0.5 font-bold text-slate-400 text-xs';
+                        sep.textContent = '-';
+                        container.appendChild(sep);
+                    }
                 });
             });
+        }
 
+        function getBoxValue(fieldName) {
+            const inputs = document.querySelectorAll(`input.char-box[data-field="${fieldName}"]`);
+            return Array.from(inputs).map(inp => inp.value || ' ').join('').trim();
+        }
+
+        function setBoxValue(fieldName, text) {
+            const inputs = document.querySelectorAll(`input.char-box[data-field="${fieldName}"]`);
+            const clean = (text || '').toString();
+            inputs.forEach((inp, idx) => {
+                inp.value = clean[idx] || '';
+            });
+        }
+
+        function setDefaultDates() {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('pernyataan_tanggal').value = today;
             document.getElementById('pendata_tgl').value = today;
+            document.getElementById('pejabat_tgl').value = today;
+            document.getElementById('lhp_tgl_terima').value = today;
+            document.getElementById('lhp_tgl_penelitian').value = today;
         }
 
-        function getCharBoxValue(fieldName) {
-            const inputs = document.querySelectorAll(`.char-box[data-field="${fieldName}"]`);
-            return Array.from(inputs).map(inp => inp.value || '').join('');
-        }
-
-        function setCharBoxValue(fieldName, valStr) {
-            const inputs = document.querySelectorAll(`.char-box[data-field="${fieldName}"]`);
-            inputs.forEach((inp, idx) => {
-                inp.value = valStr[idx] || '';
-            });
-        }
-
-        // --- 3. TAB NAVIGATION ---
-        function switchTab(tabId) {
+        // 2. Navigasi Tab
+        function switchTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('border-amber-400', 'text-amber-300');
                 btn.classList.add('border-transparent', 'text-slate-300');
             });
-            const activeBtn = document.getElementById(`btn-tab-${tabId}`);
-            activeBtn.classList.remove('border-transparent', 'text-slate-300');
+            const activeBtn = document.getElementById(`btn-tab-${tabName}`);
             activeBtn.classList.add('border-amber-400', 'text-amber-300');
+            activeBtn.classList.remove('border-transparent', 'text-slate-300');
+
+            if (tabName === 'rekap') renderRekapTable();
+            if (tabName === 'lhp') syncSpopToLhp();
         }
 
-        // --- 4. CANVAS SKET / DENAH LOKASI INTERAKTIF ---
-        const canvas = document.getElementById('sket-canvas');
-        const ctx = canvas.getContext('2d');
-        let isDrawing = false;
-
+        // 3. Canvas Sket / Denah Lokasi Objek Pajak
         function initCanvas() {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 2.5;
-            ctx.lineCap = 'round';
-        }
+            const canvas = document.getElementById('sket-canvas');
+            const ctx = canvas.getContext('2d');
+            drawGridBackground(ctx, canvas.width, canvas.height);
 
-        function getCanvasCoords(e) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
             };
+
+            const startDraw = (e) => {
+                isDrawing = true;
+                const pos = getPos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+            };
+
+            const draw = (e) => {
+                if (!isDrawing) return;
+                if (e.touches) e.preventDefault();
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                lastX = pos.x;
+                lastY = pos.y;
+            };
+
+            const stopDraw = () => { isDrawing = false; };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDraw);
+            canvas.addEventListener('mouseout', stopDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDraw);
         }
 
-        canvas.addEventListener('mousedown', (e) => { isDrawing = true; const pos = getCanvasCoords(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); });
-        canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const pos = getCanvasCoords(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); });
-        canvas.addEventListener('mouseup', () => isDrawing = false);
-        canvas.addEventListener('mouseleave', () => isDrawing = false);
-
-        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; const pos = getCanvasCoords(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); });
-        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!isDrawing) return; const pos = getCanvasCoords(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); });
-        canvas.addEventListener('touchend', () => isDrawing = false);
+        function drawGridBackground(ctx, w, h) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 25) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 25) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+        }
 
         function clearCanvas() {
-            initCanvas();
-            showToast('Sket denah berhasil dibersihkan');
-        }
-
-        function setPenTool(tool) {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 2.5;
-            showToast('Mode gambar aktif: Silakan tarik garis jalan/kavling di kotak sket');
+            const canvas = document.getElementById('sket-canvas');
+            const ctx = canvas.getContext('2d');
+            drawGridBackground(ctx, canvas.width, canvas.height);
+            showToast('Kanvas sket lokasi dibersihkan');
         }
 
         function addMapLabel() {
-            const label = document.getElementById('op_jalan').value || 'JL. LOKASI OBJEK PAJAK';
-            ctx.font = 'bold 14px Inter, sans-serif';
+            const label = prompt('Masukkan keterangan teks pada denah (contoh: JL. RAYA BONDOWOSO atau OBJEK PAJAK):');
+            if (!label) return;
+            const canvas = document.getElementById('sket-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.font = 'bold 13px Inter, sans-serif';
             ctx.fillStyle = '#1e3a8a';
-            ctx.fillText(label.toUpperCase(), 30, 40);
-            showToast(`Label "${label.toUpperCase()}" ditambahkan ke sket`);
+            ctx.fillText(label.toUpperCase(), 40, 50 + Math.random() * 140);
+            showToast('Label teks ditambahkan ke denah');
         }
 
-        // --- 5. KUMPULKAN SEMUA DATA FORMULIR ---
-        function getRadioValue(name) {
-            const checked = document.querySelector(`input[name="${name}"]:checked`);
-            return checked ? checked.value : '';
+        function setPenTool() {
+            showToast('Mode gambar aktif. Silakan tarik garis pada kotak denah.');
+        }
+
+        // 4. Mengumpulkan Seluruh Data Form SPOP & LSPOP
+        function getRadioVal(name) {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : '-';
         }
 
         function collectFormData() {
-            const nopFull = `${getCharBoxValue('nop_prov')}.${getCharBoxValue('nop_kab')}.${getCharBoxValue('nop_kec')}.${getCharBoxValue('nop_kel')}.${getCharBoxValue('nop_blok')}-${getCharBoxValue('nop_urut')}.${getCharBoxValue('nop_kode')}`;
-            const nopAsalFull = `${getCharBoxValue('nop_asal_prov')}.${getCharBoxValue('nop_asal_kab')}.${getCharBoxValue('nop_asal_kec')}.${getCharBoxValue('nop_asal_kel')}.${getCharBoxValue('nop_asal_blok')}-${getCharBoxValue('nop_asal_urut')}.${getCharBoxValue('nop_asal_kode')}`;
+            const nopFull = [
+                getBoxValue('nop_prov'),
+                getBoxValue('nop_kab'),
+                getBoxValue('nop_kec'),
+                getBoxValue('nop_kel'),
+                getBoxValue('nop_blok'),
+                getBoxValue('nop_urut'),
+                getBoxValue('nop_kode')
+            ].join('.');
 
             return {
-                id: Date.now(),
-                no_formulir: getCharBoxValue('no_formulir'),
-                jenis_transaksi: getRadioValue('jenis_transaksi'),
+                no_formulir: getBoxValue('no_formulir'),
+                jenis_transaksi: getRadioVal('jenis_transaksi'),
                 nop: nopFull,
-                nop_prov: getCharBoxValue('nop_prov'),
-                nop_kab: getCharBoxValue('nop_kab'),
-                nop_kec: getCharBoxValue('nop_kec'),
-                nop_kel: getCharBoxValue('nop_kel'),
-                nop_blok: getCharBoxValue('nop_blok'),
-                nop_urut: getCharBoxValue('nop_urut'),
-                nop_kode: getCharBoxValue('nop_kode'),
-                nop_asal: nopAsalFull,
-                no_sppt_lama: getCharBoxValue('no_sppt_lama'),
-
+                nop_bersama: [
+                    getBoxValue('nop_bersama_prov'), getBoxValue('nop_bersama_kab'),
+                    getBoxValue('nop_bersama_kec'), getBoxValue('nop_bersama_kel'),
+                    getBoxValue('nop_bersama_blok'), getBoxValue('nop_bersama_urut'),
+                    getBoxValue('nop_bersama_kode')
+                ].join('.'),
+                nop_asal: [
+                    getBoxValue('nop_asal_prov'), getBoxValue('nop_asal_kab'),
+                    getBoxValue('nop_asal_kec'), getBoxValue('nop_asal_kel'),
+                    getBoxValue('nop_asal_blok'), getBoxValue('nop_asal_urut'),
+                    getBoxValue('nop_asal_kode')
+                ].join('.'),
+                no_sppt_lama: getBoxValue('no_sppt_lama'),
+                // Letak OP
                 op_jalan: document.getElementById('op_jalan').value.toUpperCase(),
                 op_blok_kav: document.getElementById('op_blok_kav').value.toUpperCase(),
                 op_kelurahan: document.getElementById('op_kelurahan').value.toUpperCase(),
-                op_rw: getCharBoxValue('op_rw'),
-                op_rt: getCharBoxValue('op_rt'),
-
-                sp_status: getRadioValue('sp_status'),
-                sp_pekerjaan: getRadioValue('sp_pekerjaan'),
+                op_rw: getBoxValue('op_rw'),
+                op_rt: getBoxValue('op_rt'),
+                // Subjek Pajak
+                sp_status: getRadioVal('sp_status'),
+                sp_pekerjaan: getRadioVal('sp_pekerjaan'),
                 sp_nama: document.getElementById('sp_nama').value.toUpperCase(),
                 sp_npwp: document.getElementById('sp_npwp').value.toUpperCase(),
                 sp_jalan: document.getElementById('sp_jalan').value.toUpperCase(),
                 sp_blok_kav: document.getElementById('sp_blok_kav').value.toUpperCase(),
                 sp_kelurahan: document.getElementById('sp_kelurahan').value.toUpperCase(),
-                sp_rw: getCharBoxValue('sp_rw'),
-                sp_rt: getCharBoxValue('sp_rt'),
+                sp_rw: getBoxValue('sp_rw'),
+                sp_rt: getBoxValue('sp_rt'),
                 sp_kab_kodepos: document.getElementById('sp_kab_kodepos').value.toUpperCase(),
-                sp_ktp: getCharBoxValue('sp_ktp'),
-
+                sp_ktp: getBoxValue('sp_ktp'),
+                // Tanah
                 tanah_luas: document.getElementById('tanah_luas').value || '0',
-                tanah_znt: getCharBoxValue('tanah_znt'),
-                tanah_jenis: getRadioValue('tanah_jenis'),
-
-                jumlah_bangunan: getCharBoxValue('jumlah_bangunan') || '0',
+                tanah_znt: getBoxValue('tanah_znt'),
+                tanah_jenis: getRadioVal('tanah_jenis'),
+                jumlah_bangunan: getBoxValue('jumlah_bangunan') || '0',
+                // Pernyataan & Pendata
                 pernyataan_nama: document.getElementById('pernyataan_nama').value.toUpperCase(),
                 pernyataan_tanggal: document.getElementById('pernyataan_tanggal').value,
                 pendata_tgl: document.getElementById('pendata_tgl').value,
@@ -1357,53 +1588,60 @@
                 pejabat_tgl: document.getElementById('pejabat_tgl').value,
                 pejabat_nama: document.getElementById('pejabat_nama').value.toUpperCase(),
                 pejabat_nip: document.getElementById('pejabat_nip').value,
-
+                // Batas & Denah
                 batas_utara: document.getElementById('batas_utara').value,
                 batas_selatan: document.getElementById('batas_selatan').value,
                 batas_timur: document.getElementById('batas_timur').value,
                 batas_barat: document.getElementById('batas_barat').value,
-                sket_image: canvas.toDataURL('image/png'),
-
-                lspop_transaksi: getRadioValue('lspop_transaksi'),
+                denah_img: document.getElementById('sket-canvas').toDataURL('image/png'),
+                lampiran_docs: [...uploadedDocs],
+                // LSPOP Bangunan
+                lspop_transaksi: getRadioVal('lspop_transaksi'),
                 lspop_jml_bng: document.getElementById('lspop_jml_bng').value,
                 lspop_bng_ke: document.getElementById('lspop_bng_ke').value,
-                bng_jpb: getRadioValue('bng_jpb'),
+                bng_jpb: getRadioVal('bng_jpb'),
                 bng_luas: document.getElementById('bng_luas').value || '0',
-                bng_lantai: document.getElementById('bng_lantai').value || '1',
+                bng_lantai: document.getElementById('bng_lantai').value,
                 bng_thn_bangun: document.getElementById('bng_thn_bangun').value,
                 bng_thn_renov: document.getElementById('bng_thn_renov').value,
                 bng_listrik: document.getElementById('bng_listrik').value,
-                bng_kondisi: getRadioValue('bng_kondisi'),
-                bng_konstruksi: getRadioValue('bng_konstruksi'),
-                bng_atap: getRadioValue('bng_atap'),
-                bng_dinding: getRadioValue('bng_dinding'),
-                bng_lantai_jenis: getRadioValue('bng_lantai_jenis'),
-                bng_langit: getRadioValue('bng_langit'),
+                bng_kondisi: getRadioVal('bng_kondisi'),
+                bng_konstruksi: getRadioVal('bng_konstruksi'),
+                bng_atap: getRadioVal('bng_atap'),
+                bng_dinding: getRadioVal('bng_dinding'),
+                bng_lantai_jenis: getRadioVal('bng_lantai_jenis'),
+                bng_langit: getRadioVal('bng_langit'),
                 fas_ac_split: document.getElementById('fas_ac_split').value,
                 fas_ac_window: document.getElementById('fas_ac_window').value,
-                fas_ac_sentral: getRadioValue('fas_ac_sentral'),
+                fas_ac_sentral: getRadioVal('fas_ac_sentral'),
                 fas_kolam_luas: document.getElementById('fas_kolam_luas').value,
-                fas_kolam_jenis: getRadioValue('fas_kolam_jenis'),
+                fas_kolam_jenis: getRadioVal('fas_kolam_jenis'),
+                fas_halaman_ringan: document.getElementById('fas_halaman_ringan').value,
+                fas_halaman_berat: document.getElementById('fas_halaman_berat').value,
+                fas_halaman_sedang: document.getElementById('fas_halaman_sedang').value,
+                fas_halaman_penutup: document.getElementById('fas_halaman_penutup').value,
                 fas_pagar_panjang: document.getElementById('fas_pagar_panjang').value,
                 fas_pagar_bahan: document.getElementById('fas_pagar_bahan').value,
-                nilai_sistem: document.getElementById('nilai_sistem').value,
-                nilai_individual: document.getElementById('nilai_individual').value,
-
-                dokumen_pendukung: uploadedDocs.map(d => ({ ...d }))
+                fas_hydrant: document.getElementById('fas_hydrant').checked ? 'Ya' : 'Tidak',
+                fas_sprinkler: document.getElementById('fas_sprinkler').checked ? 'Ya' : 'Tidak',
+                fas_fire_alarm: document.getElementById('fas_fire_alarm').checked ? 'Ya' : 'Tidak',
+                nilai_sistem: document.getElementById('nilai_sistem').value || '0',
+                nilai_individual: document.getElementById('nilai_individual').value || '0'
             };
         }
 
-        // --- 6. SIMPAN KE DAFTAR REKAP LOKAL ---
+        // 5. Simpan ke Daftar Sesi
         function saveToLocalList() {
             const data = collectFormData();
-            if (!data.sp_nama && !data.op_jalan) {
-                showToast('Mohon isi minimal Nama Subjek Pajak atau Nama Jalan Objek Pajak!');
+            if (!data.sp_nama) {
+                showToast('Mohon isi Nama Subjek Pajak terlebih dahulu!');
+                document.getElementById('sp_nama').focus();
                 return;
             }
             savedRecords.push(data);
             document.getElementById('saved-count').textContent = savedRecords.length;
+            showToast(`Data SPOP an. ${data.sp_nama} berhasil disimpan!`);
             renderRekapTable();
-            showToast(`Data SPOP "${data.sp_nama || 'Tanpa Nama'}" berhasil disimpan ke daftar!`);
         }
 
         function renderRekapTable() {
@@ -1412,251 +1650,909 @@
                 tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500 italic">Belum ada data yang disimpan.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = savedRecords.map((rec, i) => `
+            tbody.innerHTML = savedRecords.map((rec, idx) => `
                 <tr class="hover:bg-slate-50">
-                    <td class="p-2.5 border-r">${i + 1}</td>
-                    <td class="p-2.5 border-r mono-font font-bold">${rec.no_formulir || '-'}</td>
-                    <td class="p-2.5 border-r mono-font">${rec.nop}</td>
-                    <td class="p-2.5 border-r font-semibold">${rec.sp_nama || '-'}</td>
-                    <td class="p-2.5 border-r">${rec.op_jalan} (${rec.op_kelurahan})</td>
-                    <td class="p-2.5 border-r text-right mono-font">${rec.tanah_luas} m²</td>
-                    <td class="p-2.5 border-r text-right mono-font">${rec.bng_luas} m²</td>
+                    <td class="p-2.5 border-r border-slate-200 font-bold">${idx + 1}</td>
+                    <td class="p-2.5 border-r border-slate-200 mono-font">${rec.no_formulir || '-'}</td>
+                    <td class="p-2.5 border-r border-slate-200 mono-font font-semibold">${rec.nop}</td>
+                    <td class="p-2.5 border-r border-slate-200 font-bold text-slate-800">${rec.sp_nama}</td>
+                    <td class="p-2.5 border-r border-slate-200">${rec.op_jalan} ${rec.op_kelurahan}</td>
+                    <td class="p-2.5 border-r border-slate-200 text-right font-bold mono-font">${rec.tanah_luas} m²</td>
+                    <td class="p-2.5 border-r border-slate-200 text-right font-bold mono-font">${rec.bng_luas} m²</td>
                     <td class="p-2.5 text-center">
-                        <button onclick="deleteRecord(${rec.id})" class="text-rose-600 hover:text-rose-800 font-semibold"><i class="fa-solid fa-trash"></i> Hapus</button>
+                        <button onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 font-semibold"><i class="fa-solid fa-trash"></i> Hapus</button>
                     </td>
                 </tr>
             `).join('');
         }
 
-        function deleteRecord(id) {
-            savedRecords = savedRecords.filter(r => r.id !== id);
+        function deleteRecord(index) {
+            savedRecords.splice(index, 1);
             document.getElementById('saved-count').textContent = savedRecords.length;
             renderRekapTable();
-            showToast('Baris data dihapus.');
+            showToast('Data dihapus dari daftar');
         }
 
         function resetForm() {
-            document.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
-                if (!inp.classList.contains('char-box')) inp.value = '';
+            document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
+                if (!el.classList.contains('char-box') && el.id !== 'sp_kab_kodepos' && !el.id.startsWith('lhp_') && !el.id.startsWith('ba_') && !el.id.startsWith('ttd_') && !el.id.startsWith('keb_')) {
+                    el.value = '';
+                }
             });
-            document.querySelectorAll('.char-box').forEach(box => box.value = '');
-            setCharBoxValue('nop_prov', '35');
-            setCharBoxValue('nop_kab', '11');
-            document.getElementById('sp_kab_kodepos').value = 'KAB. BONDOWOSO - 68211';
+            initCharacterBoxes();
             clearCanvas();
-            uploadedDocs = [];
-            renderDocPreviews();
+            clearAllDocs();
             switchTab('spop');
             showToast('Formulir siap untuk pencatatan SPOP baru');
         }
 
-        // --- 7. EXPORT KE EXCEL (.XLSX) ---
+        // 6. EXPORT KE EXCEL (.XLSX)
         function exportToExcel() {
             const recordsToExport = savedRecords.length > 0 ? savedRecords : [collectFormData()];
 
-            const excelRows = recordsToExport.map((r, index) => ({
-                "No": index + 1,
-                "No. Formulir": r.no_formulir,
-                "Jenis Transaksi": r.jenis_transaksi,
-                "NOP Lengkap": r.nop,
-                "NOP Asal": r.nop_asal,
-                "No. SPPT Lama": r.no_sppt_lama,
-                "Letak OP - Jalan": r.op_jalan,
-                "Letak OP - Blok/Kav/No": r.op_blok_kav,
-                "Letak OP - Kelurahan/Desa": r.op_kelurahan,
-                "Letak OP - RW": r.op_rw,
-                "Letak OP - RT": r.op_rt,
-                "Status Subjek Pajak": r.sp_status,
-                "Pekerjaan": r.sp_pekerjaan,
-                "Nama Subjek Pajak": r.sp_nama,
-                "NPWP": r.sp_npwp,
-                "Alamat SP - Jalan": r.sp_jalan,
-                "Alamat SP - Blok/Kav/No": r.sp_blok_kav,
-                "Alamat SP - Kelurahan": r.sp_kelurahan,
-                "Alamat SP - RW/RT": `${r.sp_rw}/${r.sp_rt}`,
-                "Kabupaten - Kode Pos": r.sp_kab_kodepos,
-                "Nomor KTP (NIK)": r.sp_ktp,
-                "Luas Tanah (M2)": Number(r.tanah_luas),
-                "Zona Nilai Tanah (ZNT)": r.tanah_znt,
-                "Jenis Tanah": r.tanah_jenis,
-                "Jumlah Bangunan": Number(r.jumlah_bangunan),
-                "JPB (Penggunaan Bangunan)": r.bng_jpb,
-                "Luas Bangunan (M2)": Number(r.bng_luas),
-                "Jumlah Lantai": Number(r.bng_lantai),
-                "Tahun Dibangun": r.bng_thn_bangun,
-                "Tahun Direnovasi": r.bng_thn_renov,
-                "Daya Listrik (Watt)": r.bng_listrik,
-                "Kondisi Bangunan": r.bng_kondisi,
-                "Konstruksi": r.bng_konstruksi,
-                "Atap": r.bng_atap,
-                "Dinding": r.bng_dinding,
-                "Lantai": r.bng_lantai_jenis,
-                "Langit-langit": r.bng_langit,
-                "AC Split / Window": `${r.fas_ac_split} / ${r.fas_ac_window}`,
-                "AC Sentral": r.fas_ac_sentral,
-                "Kolam Renang (M2)": r.fas_kolam_luas,
-                "Pagar (M & Bahan)": `${r.fas_pagar_panjang}m (${r.fas_pagar_bahan})`,
-                "Nilai Sistem (x1000)": r.nilai_sistem,
-                "Nilai Individual (x1000)": r.nilai_individual,
-                "Petugas Pendata": `${r.pendata_nama} (NIP: ${r.pendata_nip})`,
-                "Tanggal Pendataan": r.pendata_tgl,
-                "Pejabat Berwenang": `${r.pejabat_nama} (NIP: ${r.pejabat_nip})`,
-                "Jumlah Dokumen Lampiran": (r.dokumen_pendukung || []).length,
-                "Keterangan Dokumen": (r.dokumen_pendukung || []).map(d => d.title).join('; ') || '-'
+            const excelRows = recordsToExport.map((d, i) => ({
+                'No': i + 1,
+                'No Formulir': d.no_formulir,
+                'Jenis Transaksi': d.jenis_transaksi,
+                'NOP': d.nop,
+                'NOP Bersama': d.nop_bersama,
+                'NOP Asal': d.nop_asal,
+                'No SPPT Lama': d.no_sppt_lama,
+                'Jalan Objek Pajak': d.op_jalan,
+                'Blok/Kav/No OP': d.op_blok_kav,
+                'Kelurahan/Desa OP': d.op_kelurahan,
+                'RW OP': d.op_rw,
+                'RT OP': d.op_rt,
+                'Status Subjek Pajak': d.sp_status,
+                'Pekerjaan': d.sp_pekerjaan,
+                'Nama Subjek Pajak': d.sp_nama,
+                'NPWP': d.sp_npwp,
+                'Alamat Jalan WP': d.sp_jalan,
+                'Blok/Kav/No WP': d.sp_blok_kav,
+                'Kelurahan/Desa WP': d.sp_kelurahan,
+                'RW WP': d.sp_rw,
+                'RT WP': d.sp_rt,
+                'Kabupaten - Kode Pos': d.sp_kab_kodepos,
+                'NIK / No KTP': d.sp_ktp,
+                'Luas Tanah (m2)': Number(d.tanah_luas),
+                'ZNT': d.tanah_znt,
+                'Jenis Tanah': d.tanah_jenis,
+                'Jumlah Bangunan': Number(d.jumlah_bangunan),
+                'JPB (Jenis Bangunan)': d.bng_jpb,
+                'Luas Bangunan (m2)': Number(d.bng_luas),
+                'Jumlah Lantai': Number(d.bng_lantai),
+                'Tahun Dibangun': d.bng_thn_bangun,
+                'Tahun Direnovasi': d.bng_thn_renov,
+                'Daya Listrik (Watt)': d.bng_listrik,
+                'Kondisi Bangunan': d.bng_kondisi,
+                'Konstruksi': d.bng_konstruksi,
+                'Atap': d.bng_atap,
+                'Dinding': d.bng_dinding,
+                'Lantai': d.bng_lantai_jenis,
+                'Langit-Langit': d.bng_langit,
+                'AC Split': d.fas_ac_split,
+                'AC Window': d.fas_ac_window,
+                'Kolam Renang (m2)': d.fas_kolam_luas,
+                'Panjang Pagar (m)': d.fas_pagar_panjang,
+                'Nilai Sistem (x1000)': d.nilai_sistem,
+                'Nilai Individual (x1000)': d.nilai_individual,
+                'Petugas Pendata': d.pendata_nama,
+                'NIP Pendata': d.pendata_nip,
+                'Tanggal Pendataan': d.pendata_tgl,
+                'Jumlah Lampiran Foto': d.lampiran_docs ? d.lampiran_docs.length : 0
             }));
 
             const worksheet = XLSX.utils.json_to_sheet(excelRows);
             const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Data_SPOP_BAPENDA");
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data_SPOP_LSPOP");
 
             const fileName = `SPOP_BAPENDA_Bondowoso_${new Date().toISOString().slice(0,10)}.xlsx`;
             XLSX.writeFile(workbook, fileName);
-            showToast(`Berhasil mengunduh file Excel: ${fileName}`);
+            showToast(`File Excel berhasil diunduh (${recordsToExport.length} data)!`);
         }
 
-        // --- 8. EXPORT KE MICROSOFT WORD (.DOC) ---
+        // 7. EXPORT KE WORD (.DOC) FORMULIR SPOP & LSPOP
         function exportToWord() {
             const d = collectFormData();
+            const customImg = document.getElementById('kop-logo-custom-img');
+            const logoHtml = (!customImg.classList.contains('hidden') && customImg.src)
+                ? `<img src="${customImg.src}" width="64" height="64" style="display:block; margin:auto;">`
+                : `<div style="width:60px;height:60px;border-radius:50%;background:#3b2613;border:2px solid #d49b2a;color:#fae69e;font-size:8pt;font-weight:bold;text-align:center;line-height:1.1;padding-top:14px;margin:auto;">BAPENDA<br><i>BERLARI</i></div>`;
 
-            const docHtml = `
-            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-            <head><meta charset='utf-8'><title>SPOP BAPENDA Kab. Bondowoso</title>
-            <style>
-                body { font-family: 'Times New Roman', serif; font-size: 10.5pt; }
-                table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-                td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
-                .sec-hdr { background-color: #333333; color: #ffffff; font-weight: bold; text-transform: uppercase; }
-                .no-border td { border: none; }
-                .center { text-align: center; }
-                .bold { font-weight: bold; }
-            </style>
-            </head>
-            <body>
+            const lampiranHtml = (d.lampiran_docs && d.lampiran_docs.length > 0) ? `
+                <div style="page-break-before: always;"></div>
+                <div class="sec-hdr">H. LAMPIRAN DOKUMEN PENDUKUNG (SERTIPIKAT TANAH / AJB / KTP / FOTO)</div>
                 <table>
-                    <tr>
-                        <td width="65%" class="center">
-                            <div class="bold" style="font-size:12pt;">PEMERINTAH KABUPATEN BONDOWOSO</div>
-                            <div class="bold" style="font-size:12pt;">BADAN PENDAPATAN DAERAH</div>
-                            <hr>
-                            <div class="bold" style="font-size:13pt;">SURAT PEMBERITAHUAN OBJEK PAJAK (SPOP)</div>
-                        </td>
-                        <td width="35%">
-                            <div><b>No. Formulir:</b> ${d.no_formulir || '................'}</div>
-                            <div style="margin-top:6px; font-size:9pt;"><i>Pajak Bumi dan Bangunan Pedesaan & Perkotaan (PBB-P2)</i></div>
-                        </td>
-                    </tr>
-                </table>
-
-                <table>
-                    <tr><td width="30%" class="bold">1. JENIS TRANSAKSI</td><td>${d.jenis_transaksi}</td></tr>
-                    <tr><td class="bold">2. NOP</td><td style="font-family:Courier New; font-weight:bold;">${d.nop}</td></tr>
-                    <tr><td class="bold">4. NOP ASAL / 5. SPPT LAMA</td><td>NOP Asal: ${d.nop_asal} | SPPT Lama: ${d.no_sppt_lama}</td></tr>
-                </table>
-
-                <table>
-                    <tr><td colspan="2" class="sec-hdr">B. DATA LETAK OBJEK PAJAK</td></tr>
-                    <tr><td width="30%" class="bold">6. NAMA JALAN</td><td>${d.op_jalan}</td></tr>
-                    <tr><td class="bold">7. BLOK / KAV / NOMOR</td><td>${d.op_blok_kav}</td></tr>
-                    <tr><td class="bold">8. KELURAHAN / DESA</td><td>${d.op_kelurahan} (RW: ${d.op_rw} / RT: ${d.op_rt})</td></tr>
-                </table>
-
-                <table>
-                    <tr><td colspan="2" class="sec-hdr">C. DATA SUBJEK PAJAK</td></tr>
-                    <tr><td width="30%" class="bold">11. STATUS / 12. PEKERJAAN</td><td>Status: ${d.sp_status} | Pekerjaan: ${d.sp_pekerjaan}</td></tr>
-                    <tr><td class="bold">13. NAMA SUBJEK PAJAK</td><td class="bold">${d.sp_nama}</td></tr>
-                    <tr><td class="bold">15. ALAMAT SUBJEK PAJAK</td><td>${d.sp_jalan} ${d.sp_blok_kav}, Kel/Desa ${d.sp_kelurahan} (RW: ${d.sp_rw} / RT: ${d.sp_rt}), ${d.sp_kab_kodepos}</td></tr>
-                    <tr><td class="bold">21. NOMOR KTP (NIK)</td><td style="font-family:Courier New;">${d.sp_ktp}</td></tr>
-                </table>
-
-                <table>
-                    <tr><td colspan="2" class="sec-hdr">D. DATA TANAH & E. DATA BANGUNAN</td></tr>
-                    <tr><td width="30%" class="bold">22. LUAS TANAH</td><td><b>${d.tanah_luas} M²</b> (Zona Nilai Tanah: ${d.tanah_znt})</td></tr>
-                    <tr><td class="bold">24. JENIS TANAH</td><td>${d.tanah_jenis}</td></tr>
-                    <tr><td class="bold">25. JUMLAH BANGUNAN</td><td>${d.jumlah_bangunan} Unit</td></tr>
-                </table>
-
-                <table>
-                    <tr><td colspan="2" class="sec-hdr">LAMPIRAN SPOP (LSPOP) - RINCIAN BANGUNAN KE-${d.lspop_bng_ke}</td></tr>
-                    <tr><td width="30%" class="bold">5. JENIS PENGGUNAAN (JPB)</td><td>${d.bng_jpb}</td></tr>
-                    <tr><td class="bold">6. LUAS BANGUNAN / LANTAI</td><td><b>${d.bng_luas} M²</b> (${d.bng_lantai} Lantai) | Listrik: ${d.bng_listrik} Watt</td></tr>
-                    <tr><td class="bold">8. THN DIBANGUN / RENOVASI</td><td>Dibangun: ${d.bng_thn_bangun} | Renovasi: ${d.bng_thn_renov}</td></tr>
-                    <tr><td class="bold">11. KONDISI / 12. KONSTRUKSI</td><td>Kondisi: ${d.bng_kondisi} | Konstruksi: ${d.bng_konstruksi}</td></tr>
-                    <tr><td class="bold">13. ATAP / 14. DINDING</td><td>Atap: ${d.bng_atap} | Dinding: ${d.bng_dinding}</td></tr>
-                    <tr><td class="bold">15. LANTAI / 16. LANGIT-LANGIT</td><td>Lantai: ${d.bng_lantai_jenis} | Langit-langit: ${d.bng_langit}</td></tr>
-                </table>
-
-                <table>
-                    <tr><td colspan="3" class="sec-hdr">F. PERNYATAAN & G. IDENTITAS PENDATA / PEJABAT</td></tr>
-                    <tr>
-                        <td width="34%" class="center"><b>Subjek Pajak / Kuasanya</b><br>Tanggal: ${d.pernyataan_tanggal}<br><br><br><br><u><b>${d.pernyataan_nama || '..........................'}</b></u></td>
-                        <td width="33%" class="center"><b>Petugas Pendata</b><br>Tanggal: ${d.pendata_tgl}<br><br><br><br><u><b>${d.pendata_nama || '..........................'}</b></u><br>NIP. ${d.pendata_nip}</td>
-                        <td width="33%" class="center"><b>Mengetahui Pejabat Berwenang</b><br>Tanggal: ${d.pejabat_tgl}<br><br><br><br><u><b>${d.pejabat_nama || '..........................'}</b></u><br>NIP. ${d.pejabat_nip}</td>
-                    </tr>
-                </table>
-
-                <table>
-                    <tr><td class="sec-hdr">SKET / DENAH LOKASI OBJEK PAJAK</td></tr>
-                    <tr>
-                        <td class="center">
-                            <img src="${d.sket_image}" width="480" height="160" /><br>
-                            <div style="font-size:9pt; text-align:left; margin-top:4px;">
-                                <b>Batas Pemilikan:</b> Utara: ${d.batas_utara || '-'} | Selatan: ${d.batas_selatan || '-'} | Timur: ${d.batas_timur || '-'} | Barat: ${d.batas_barat || '-'}
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-
-                ${(d.dokumen_pendukung && d.dokumen_pendukung.length > 0) ? `
-                <br clear="all" style="page-break-before:always" />
-                <table>
-                    <tr><td class="sec-hdr">H. LAMPIRAN DOKUMEN PENDUKUNG (SERTIPIKAT / AJB / KTP / FOTO)</td></tr>
-                    ${d.dokumen_pendukung.map((doc, idx) => `
+                    ${d.lampiran_docs.map((doc, i) => `
                         <tr>
-                            <td class="center" style="padding:10px;">
-                                <div class="bold" style="margin-bottom:6px;">Lampiran ${idx + 1}: ${doc.title}</div>
-                                <img src="${doc.dataUrl}" width="460" /><br>
+                            <td style="text-align:center; padding:8px;">
+                                <p style="font-weight:bold; margin:0 0 6px 0;">LAMPIRAN ${i + 1}: ${doc.caption}</p>
+                                <img src="${doc.dataUrl}" width="420" style="border:1px solid #000;">
                             </td>
                         </tr>
                     `).join('')}
                 </table>
-                ` : ''}
-            </body>
-            </html>`;
+            ` : '';
 
-            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>SPOP BAPENDA Bondowoso</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 9.5pt; color: #000; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+                    th, td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+                    .sec-hdr { background-color: #334155; color: #fff; font-weight: bold; padding: 4px 6px; font-size: 9.5pt; }
+                    .no-border td { border: none; }
+                    .title { font-size: 12pt; font-weight: bold; text-align: center; }
+                </style>
+                </head>
+                <body>
+                    <table>
+                        <tr>
+                            <td width="16%" style="text-align:center; vertical-align:middle;">${logoHtml}</td>
+                            <td width="54%" style="text-align:center; vertical-align:middle;">
+                                <b>PEMERINTAH KABUPATEN BONDOWOSO<br>BADAN PENDAPATAN DAERAH</b><br>
+                                <span style="font-size:11pt; font-weight:bold;">SURAT PEMBERITAHUAN OBJEK PAJAK (SPOP)</span>
+                            </td>
+                            <td width="30%">
+                                <b>No. Formulir:</b> ${d.no_formulir || '-'}<br>
+                                <i>Beri tanda silang (X) pada kolom yang sesuai</i>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table>
+                        <tr><td width="30%"><b>1. JENIS TRANSAKSI</b></td><td>${d.jenis_transaksi}</td></tr>
+                        <tr><td><b>2. NOP</b></td><td><b>${d.nop}</b></td></tr>
+                        <tr><td><b>3. NOP BERSAMA</b></td><td>${d.nop_bersama}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">A. INFORMASI TAMBAHAN UNTUK DATA BARU</div>
+                    <table>
+                        <tr><td width="30%"><b>4. NOP ASAL</b></td><td>${d.nop_asal}</td></tr>
+                        <tr><td><b>5. NO. SPPT LAMA</b></td><td>${d.no_sppt_lama || '-'}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">B. DATA LETAK OBJEK PAJAK</div>
+                    <table>
+                        <tr><td width="30%"><b>6. NAMA JALAN</b></td><td>${d.op_jalan}</td><td width="20%"><b>7. BLOK/KAV/NO</b></td><td>${d.op_blok_kav}</td></tr>
+                        <tr><td><b>8. KELURAHAN / DESA</b></td><td>${d.op_kelurahan}</td><td><b>9. RW / 10. RT</b></td><td>RW: ${d.op_rw} / RT: ${d.op_rt}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">C. DATA SUBJEK PAJAK</div>
+                    <table>
+                        <tr><td width="30%"><b>11. STATUS</b></td><td>${d.sp_status}</td><td width="20%"><b>12. PEKERJAAN</b></td><td>${d.sp_pekerjaan}</td></tr>
+                        <tr><td><b>13. NAMA SUBJEK PAJAK</b></td><td><b>${d.sp_nama}</b></td><td><b>14. NPWP</b></td><td>${d.sp_npwp || '-'}</td></tr>
+                        <tr><td><b>15. NAMA JALAN</b></td><td>${d.sp_jalan}</td><td><b>16. BLOK/KAV/NO</b></td><td>${d.sp_blok_kav}</td></tr>
+                        <tr><td><b>17. KELURAHAN / DESA</b></td><td>${d.sp_kelurahan}</td><td><b>18. RW / 19. RT</b></td><td>RW: ${d.sp_rw} / RT: ${d.sp_rt}</td></tr>
+                        <tr><td><b>20. KABUPATEN - KODE POS</b></td><td>${d.sp_kab_kodepos}</td><td><b>21. NOMOR KTP</b></td><td>${d.sp_ktp}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">D. DATA TANAH & E. DATA BANGUNAN</div>
+                    <table>
+                        <tr><td width="30%"><b>22. LUAS TANAH (M²)</b></td><td><b>${d.tanah_luas} M²</b></td><td width="20%"><b>23. ZNT</b></td><td>${d.tanah_znt}</td></tr>
+                        <tr><td><b>24. JENIS TANAH</b></td><td>${d.tanah_jenis}</td><td><b>25. JML BANGUNAN</b></td><td>${d.jumlah_bangunan}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">F. PERNYATAAN SUBJEK PAJAK & G. IDENTITAS PENDATA</div>
+                    <table>
+                        <tr>
+                            <td width="33%"><b>Subjek Pajak / Kuasanya</b><br><br><br><u><b>${d.pernyataan_nama || d.sp_nama}</b></u><br>Tgl: ${d.pernyataan_tanggal}</td>
+                            <td width="33%"><b>Petugas Pendata</b><br><br><br><u><b>${d.pendata_nama}</b></u><br>NIP. ${d.pendata_nip}</td>
+                            <td width="34%"><b>Mengetahui Pejabat Berwenang</b><br><br><br><u><b>${d.pejabat_nama}</b></u><br>NIP. ${d.pejabat_nip}</td>
+                        </tr>
+                    </table>
+
+                    <div class="sec-hdr">SKET / DENAH LOKASI OBJEK PAJAK</div>
+                    <table>
+                        <tr>
+                            <td width="70%" style="text-align:center;"><img src="${d.denah_img}" width="420" height="130"></td>
+                            <td width="30%">
+                                <b>Batas-batas:</b><br>
+                                Utara: ${d.batas_utara}<br>
+                                Selatan: ${d.batas_selatan}<br>
+                                Timur: ${d.batas_timur}<br>
+                                Barat: ${d.batas_barat}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <br clear="all" style="page-break-before:always" />
+                    <div class="title">LAMPIRAN SURAT PEMBERITAHUAN OBJEK PAJAK (LSPOP)</div>
+                    <div class="sec-hdr">A. RINCIAN DATA BANGUNAN (Bangunan Ke-${d.lspop_bng_ke} dari ${d.lspop_jml_bng})</div>
+                    <table>
+                        <tr><td width="30%"><b>5. JENIS PENGGUNAAN (JPB)</b></td><td colspan="3">${d.bng_jpb}</td></tr>
+                        <tr><td><b>6. LUAS BANGUNAN</b></td><td><b>${d.bng_luas} M²</b></td><td><b>7. JUMLAH LANTAI</b></td><td>${d.bng_lantai} Lantai</td></tr>
+                        <tr><td><b>8. THN DIBANGUN</b></td><td>${d.bng_thn_bangun}</td><td><b>9. THN RENOVASI</b></td><td>${d.bng_thn_renov || '-'}</td></tr>
+                        <tr><td><b>10. DAYA LISTRIK</b></td><td>${d.bng_listrik} Watt</td><td><b>11. KONDISI UMUM</b></td><td>${d.bng_kondisi}</td></tr>
+                        <tr><td><b>12. KONSTRUKSI</b></td><td>${d.bng_konstruksi}</td><td><b>13. ATAP</b></td><td>${d.bng_atap}</td></tr>
+                        <tr><td><b>14. DINDING</b></td><td>${d.bng_dinding}</td><td><b>15. LANTAI</b></td><td>${d.bng_lantai_jenis}</td></tr>
+                        <tr><td><b>16. LANGIT-LANGIT</b></td><td colspan="3">${d.bng_langit}</td></tr>
+                    </table>
+
+                    <div class="sec-hdr">B. FASILITAS & E. PENILAIAN INDIVIDUAL</div>
+                    <table>
+                        <tr><td width="30%"><b>17. AC Split / Window</b></td><td>Split: ${d.fas_ac_split} | Window: ${d.fas_ac_window}</td><td width="25%"><b>18. AC Sentral</b></td><td>${d.fas_ac_sentral}</td></tr>
+                        <tr><td><b>19. Kolam Renang</b></td><td>${d.fas_kolam_luas} M²</td><td><b>24. Pagar</b></td><td>${d.fas_pagar_panjang} M (${d.fas_pagar_bahan})</td></tr>
+                        <tr><td><b>52. Nilai Sistem</b></td><td>Rp ${d.nilai_sistem} (x1000)</td><td><b>53. Nilai Individual</b></td><td>Rp ${d.nilai_individual} (x1000)</td></tr>
+                    </table>
+
+                    ${lampiranHtml}
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `SPOP_${d.sp_nama || 'BAPENDA_Bondowoso'}.doc`;
+            link.download = `SPOP_LSPOP_${d.sp_nama || 'Bondowoso'}.doc`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('File Microsoft Word (.doc) berhasil diunduh!');
+            showToast('Dokumen Word (.doc) SPOP & LSPOP berhasil diunduh!');
         }
 
-        // --- 9. EXPORT KE PDF (CETAK BROWSER) ---
+        // 8. EXPORT KE PDF (Mencetak tampilan aktif atau seluruh formulir)
         function exportToPDF() {
-            showToast('Membuka jendela Cetak / Simpan ke PDF...');
-            setTimeout(() => {
-                window.print();
-            }, 400);
+            const activeLhp = !document.getElementById('tab-lhp').classList.contains('hidden');
+            if (activeLhp) {
+                // Jika sedang di Tab 4 (LHP & Berita Acara), sembunyikan sementara Tab 1 & 2 saat print
+                const spopEl = document.getElementById('tab-spop');
+                const lspopEl = document.getElementById('tab-lspop');
+                spopEl.classList.remove('tab-content');
+                lspopEl.classList.remove('tab-content');
+                showToast('Membuka dialog Cetak / Simpan PDF LHP & Berita Acara...');
+                setTimeout(() => {
+                    window.print();
+                    spopEl.classList.add('tab-content');
+                    lspopEl.classList.add('tab-content');
+                }, 250);
+            } else {
+                showToast('Membuka dialog Cetak / Simpan PDF SPOP & LSPOP...');
+                setTimeout(() => {
+                    window.print();
+                }, 300);
+            }
         }
 
-        // --- 10. TOAST HELPER ---
+        // =====================================================================
+        // 9. MODUL GENERATOR OTOMATIS LHP & BERITA ACARA (14 VARIAN BAPENDA)
+        // =====================================================================
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '08-12-2026';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        function getIndoDayMonthYear(dateStr) {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const d = dateStr ? new Date(dateStr) : new Date();
+            if (isNaN(d.getTime())) return { hari: 'Selasa', tanggal: '08', bulan: 'Desember', tahun: '2026' };
+            return {
+                hari: days[d.getDay()],
+                tanggal: String(d.getDate()).padStart(2, '0'),
+                bulan: months[d.getMonth()],
+                tahun: String(d.getFullYear())
+            };
+        }
+
+        function formatRibuan(val) {
+            const num = Number(String(val).replace(/[^0-9]/g, '')) || 0;
+            return num.toLocaleString('id-ID');
+        }
+
+        function updateLhpTemplate() {
+            const jenis = document.getElementById('lhp_jenis').value;
+            const thn = document.getElementById('lhp_tahun_pajak').value || '2026';
+            const khususBox = document.getElementById('lhp-khusus-fields');
+            const lblNopLama = document.getElementById('lbl_nop_lama');
+            const lblNamaLama = document.getElementById('lbl_nama_lama');
+            const lblBumiLama = document.getElementById('lbl_bumi_lama');
+
+            khususBox.classList.add('hidden');
+            lblNopLama.textContent = 'NOP Induk / Lama / Berbatasan';
+            lblNamaLama.textContent = 'Nama WP Lama / Kepala Desa Kolektif';
+            lblBumiLama.textContent = 'Luas Bumi Lama / Jml SPPT Kolektif';
+
+            const nomorMap = {
+                'OP_BARU': `973/ 0148.OB.LHP-P /430.10.2/${thn}`,
+                'OP_BARU_KOLEKTIF': `973/ 0111.LHP-P /430.10.2/${thn}`,
+                'MUTASI_SELURUHNYA': `973/ 0507.LHP-P /430.10.2/${thn}`,
+                'MUTASI_SELURUHNYA_KOLEKTIF': `973/ 0323.LHP-P /430.10.2/${thn}`,
+                'MUTASI_SEBAGIAN': `973/ 0219.LHP-P /430.10.2/${thn}`,
+                'MUTASI_SEBAGIAN_KOLEKTIF': `973/ 0151.LHP-P /430.10.2/${thn}`,
+                'PENGGABUNGAN': `973/ 0322.LHP-P /430.10.2/${thn}`,
+                'KEBERATAN': `973/ 0005.LHP-P /430.10.2/${thn}`,
+                'PEMBETULAN': `973/ 0072.LHP-P /430.10.2/${thn}`,
+                'PEMBETULAN_KOLEKTIF': `973/ 0051.LHP-k /430.10.2/${thn}`,
+                'PEMBATALAN': `973/ 0073.LHP-P /430.10.2/${thn}`,
+                'PEMBATALAN_KOLEKTIF': `973/ 0070.LHP-K /430.10.2/${thn}`,
+                'PENGURANGAN': `973/ 0002.LHP-P /430.10.2/${thn}`,
+                'PENGURANGAN_KOLEKTIF': `973/ 0002.LHP-K /430.10.2/${thn}`
+            };
+            document.getElementById('lhp_nomor').value = nomorMap[jenis] || `973/ 0001.LHP-P /430.10.2/${thn}`;
+
+            if (jenis === 'OP_BARU') {
+                lblNopLama.textContent = 'NOP yang Berbatasan';
+            } else if (jenis.includes('KOLEKTIF')) {
+                lblNamaLama.textContent = 'Nama Desa / Kelurahan Pemohon';
+                lblBumiLama.textContent = 'Jumlah SPPT Kolektif';
+            } else if (jenis === 'PEMBATALAN' || jenis === 'PENGURANGAN' || jenis === 'KEBERATAN') {
+                khususBox.classList.remove('hidden');
+            }
+
+            renderLhpPreview();
+        }
+
+        function syncSpopToLhp() {
+            const d = collectFormData();
+            if (d.nop_asal && d.nop_asal.replace(/\./g, '').trim() !== '') {
+                document.getElementById('lhp_nop_lama').value = d.nop_asal;
+            }
+            if (!document.getElementById('lhp_nama_lama').value && d.op_kelurahan) {
+                document.getElementById('lhp_nama_lama').value = d.op_kelurahan;
+            }
+            renderLhpPreview();
+        }
+
+        function toggleLhpBaVisibility() {
+            const mode = document.getElementById('lhp_mode_cetak').value;
+            const lhpEl = document.getElementById('doc-lhp-container');
+            const baEl = document.getElementById('doc-ba-container');
+
+            if (mode === 'BOTH') {
+                lhpEl.style.display = 'block';
+                baEl.style.display = 'block';
+                baEl.style.pageBreakBefore = 'always';
+            } else if (mode === 'LHP_ONLY') {
+                lhpEl.style.display = 'block';
+                baEl.style.display = 'none';
+            } else {
+                lhpEl.style.display = 'none';
+                baEl.style.display = 'block';
+                baEl.style.pageBreakBefore = 'auto';
+            }
+        }
+
+        function getKopSuratBondowosoHtml() {
+            const logoVisualHtml = customLhpLogoDataUrl
+                ? `<img src="${customLhpLogoDataUrl}" width="68" height="80" style="display:block; margin:auto; object-fit:contain;" alt="Logo Kabupaten Bondowoso">`
+                : `<svg width="68" height="82" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:auto;">
+                    <!-- Perisai Luar & Dalam Kabupaten Bondowoso -->
+                    <path d="M40,22 L160,22 Q165,45 186,55 L176,162 Q172,188 100,228 Q28,188 24,162 L14,55 Q35,45 40,22 Z" fill="#ffffff" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    <path d="M46,30 L154,30 Q158,50 177,59 L168,158 Q164,182 100,219 Q36,182 32,158 L23,59 Q42,50 46,30 Z" fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+
+                    <!-- Kepulan Asap / Awan Gunung di Atas Perisai -->
+                    <path d="M68,22 C54,18 54,4 72,5 C78,-1 92,-1 98,5 C102,-1 118,-1 124,5 C142,4 142,18 128,22 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+                    <path d="M94,22 L100,10 L106,22 Z" fill="#000000"/>
+
+                    <!-- Siluet Gunung & Pilar Tengah -->
+                    <path d="M100,32 L114,52 L145,62 L145,148 Q100,175 55,148 L55,62 L86,52 Z" fill="#000000"/>
+                    <path d="M100,36 L111,53 L140,62 L140,144 Q100,168 60,144 L60,62 L89,53 Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+
+                    <!-- Lingkaran Roda / Gerbong & Kepala Banteng -->
+                    <circle cx="100" cy="86" r="26" fill="#000000" stroke="#ffffff" stroke-width="2.5"/>
+                    <circle cx="100" cy="86" r="20" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+                    <!-- Tanduk & Kepala Banteng -->
+                    <path d="M84,78 Q82,69 90,73 L93,76 L107,76 L110,73 Q118,69 116,78 Q114,83 108,82 L105,94 L95,94 L92,82 Q86,83 84,78 Z" fill="#ffffff"/>
+                    <circle cx="96" cy="83" r="1.5" fill="#000000"/>
+                    <circle cx="104" cy="83" r="1.5" fill="#000000"/>
+
+                    <!-- Alat Pertanian (Bajak / Luku & Sabit) -->
+                    <path d="M68,125 Q95,114 132,110 L135,115 Q102,121 72,130 Z" fill="#ffffff"/>
+                    <path d="M78,113 L116,133 L112,137 L74,117 Z" fill="#ffffff"/>
+                    <circle cx="100" cy="138" r="5" fill="none" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="100" y1="143" x2="100" y2="156" stroke="#ffffff" stroke-width="2.5"/>
+
+                    <!-- Daun Tembakau Kiri & Kanan -->
+                    <path d="M55,155 C32,135 28,95 45,68 C58,92 62,125 65,152 Z" fill="#000000"/>
+                    <path d="M45,74 Q52,115 60,150 M42,95 L53,104 M40,115 L55,123 M44,134 L58,140" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+
+                    <path d="M145,155 C168,135 172,95 155,68 C142,92 138,125 135,152 Z" fill="#000000"/>
+                    <path d="M155,74 Q148,115 140,150 M158,95 L147,104 M160,115 L145,123 M156,134 L142,140" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+
+                    <!-- Tongkol Jagung & Tumpukan Kertas/Kapas Bawah -->
+                    <ellipse cx="83" cy="154" rx="5" ry="11" transform="rotate(-25 83 154)" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                    <ellipse cx="117" cy="154" rx="5" ry="11" transform="rotate(25 117 154)" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                    <path d="M76,174 Q100,162 124,174 L128,181 Q100,171 72,181 Z" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+
+                    <!-- Pita Bertuliskan BONDOWOSO -->
+                    <rect x="58" y="179" width="84" height="15" rx="2" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                    <text x="100" y="190" font-size="10.5" font-family="Arial, sans-serif" font-weight="900" text-anchor="middle" fill="#000000" letter-spacing="0.5">BONDOWOSO</text>
+
+                    <!-- Pita Bawah Bertuliskan SWASTHI - BHUWANA KRTA -->
+                    <path d="M24,166 L36,158 L38,184 Q100,214 162,184 L164,158 L176,166 L172,193 Q100,226 28,193 Z" fill="#ffffff" stroke="#000000" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path id="mottoCurve" d="M36,193 Q100,221 164,193" fill="none"/>
+                    <text font-size="8.2" font-family="Arial, sans-serif" font-weight="900" fill="#000000" letter-spacing="0.4">
+                        <textPath href="#mottoCurve" startOffset="50%" text-anchor="middle">SWASTHI - BHUWANA KRTA</textPath>
+                    </text>
+                </svg>`;
+
+            return `
+                <table style="width:100%; border-collapse:collapse; border-bottom: 3px double #000; margin-bottom: 12px;">
+                    <tr>
+                        <td style="width:16%; text-align:center; vertical-align:middle; border:none; padding-bottom:6px;">
+                            ${logoVisualHtml}
+                        </td>
+                        <td style="width:84%; text-align:center; vertical-align:middle; border:none; padding-bottom:6px;">
+                            <div style="font-size:13pt; font-weight:bold; letter-spacing:0.5px;">PEMERINTAH KABUPATEN BONDOWOSO</div>
+                            <div style="font-size:15pt; font-weight:bold; letter-spacing:1px;">BADAN PENDAPATAN DAERAH</div>
+                            <div style="font-size:10pt;">Jl. Khairil Anwar No. 279 Telp. (0332) 433261</div>
+                            <div style="font-size:11pt; font-weight:bold; letter-spacing:3px;">B O N D O W O S O</div>
+                        </td>
+                    </tr>
+                </table>
+            `;
+        }
+
+        function renderLhpPreview() {
+            const d = collectFormData();
+            const jenis = document.getElementById('lhp_jenis').value;
+            const nomorLhp = document.getElementById('lhp_nomor').value;
+            const nomorBa = document.getElementById('ba_nomor').value;
+            const noPelayanan = document.getElementById('lhp_no_pelayanan').value;
+            const tglTerima = formatIndoDate(document.getElementById('lhp_tgl_terima').value);
+            const tglPenelitian = formatIndoDate(document.getElementById('lhp_tgl_penelitian').value);
+            const tglBaObj = getIndoDayMonthYear(document.getElementById('lhp_tgl_penelitian').value);
+            const tahunPajak = document.getElementById('lhp_tahun_pajak').value || '2026';
+
+            const nopLama = document.getElementById('lhp_nop_lama').value || d.nop_asal || '-';
+            const namaLama = (document.getElementById('lhp_nama_lama').value || d.op_kelurahan || '-').toUpperCase();
+            const bumiLama = document.getElementById('lhp_bumi_lama').value || '0';
+            const bngLama = document.getElementById('lhp_bng_lama').value || '0';
+
+            const alasanKhusus = document.getElementById('lhp_alasan_khusus').value || '-';
+            const pbbSemula = document.getElementById('lhp_pbb_semula').value || '0';
+            const pbbUsulan = document.getElementById('lhp_pbb_usulan').value || '-';
+            const keputusan = document.getElementById('lhp_keputusan').value || 'MENGABULKAN SELURUHNYA';
+
+            const penelitiNama = document.getElementById('ttd_peneliti_nama').value;
+            const penelitiNip = document.getElementById('ttd_peneliti_nip').value;
+            const kasiNama = document.getElementById('ttd_kasi_nama').value;
+            const kasiNip = document.getElementById('ttd_kasi_nip').value;
+            const kabidNama = document.getElementById('ttd_kabid_nama').value;
+            const kabidNip = document.getElementById('ttd_kabid_nip').value;
+
+            const alamatOp = `${d.op_jalan} ${d.op_blok_kav} Rt.${d.op_rt || '000'} Rw.${d.op_rw || '00'} Desa/Kel.${d.op_kelurahan}`.replace(/\s+/g, ' ').trim();
+            const alamatWp = `${d.sp_jalan} ${d.sp_blok_kav} Rt.${d.sp_rt || '000'} Rw.${d.sp_rw || '00'} Desa/Kel.${d.sp_kelurahan}`.replace(/\s+/g, ' ').trim();
+            const namaWp = d.sp_nama || 'WAJIB PAJAK';
+            const nopBaru = d.nop || '35.11.000.000.000.0000.0';
+            const luasBumiBaru = formatRibuan(d.tanah_luas);
+            const luasBngBaru = formatRibuan(d.bng_luas);
+
+            const dasarHukumHtml = `
+                <p style="font-weight:bold; margin: 10px 0 4px 0;">II. DASAR HUKUM</p>
+                <ol style="margin: 0 0 10px 22px; padding: 0; line-height: 1.45; font-size: 10.5pt;">
+                    <li>Undang-Undang Nomor 1 Tahun 2022 tentang Hubungan Keuangan antara Pemerintah Pusat dan Pemerintah Daerah;</li>
+                    <li>Peraturan Daerah Kabupaten Bondowoso Nomor 01 Tahun 2024 tentang Pajak Daerah dan Retribusi Daerah;</li>
+                    <li>Peraturan Bupati Bondowoso Nomor 31 Tahun 2013 tentang Tata Cara Pemungutan PBB-P2;</li>
+                    <li>Peraturan Bupati Bondowoso Nomor 79 Tanggal 29 Desember 2017 tentang Penetapan NJOP PBB-P2.</li>
+                </ol>
+            `;
+
+            const ttdStandardHtml = `
+                <table style="width:100%; border-collapse:collapse; margin-top:24px; font-size:10.5pt;">
+                    <tr>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Menyetujui,<br>
+                            <b>KEPALA BIDANG PBB DAN BPHTB</b><br><br><br><br>
+                            <u><b>${kabidNama}</b></u><br>
+                            ${kabidNip}
+                        </td>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Bondowoso, ${tglPenelitian}<br>
+                            <b>Petugas Peneliti</b><br><br><br><br>
+                            <u><b>${penelitiNama}</b></u><br>
+                            ${penelitiNip}
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            const ttdLengkap3PejabatHtml = `
+                <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:10.5pt;">
+                    <tr>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Mengetahui,<br>
+                            <b>Kepala Seksi Intensifikasi<br>dan Ekstensifikasi PBB dan BPHTB</b><br><br><br><br>
+                            <u><b>${kasiNama}</b></u><br>
+                            ${kasiNip}
+                        </td>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Bondowoso, ${tglPenelitian}<br>
+                            <b>Petugas Peneliti</b><br><br><br><br>
+                            <u><b>${penelitiNama}</b></u><br>
+                            ${penelitiNip}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align:center; vertical-align:top; border:none; padding-top:18px;">
+                            Menyetujui,<br>
+                            <b>KEPALA BIDANG PBB DAN BPHTB</b><br><br><br><br>
+                            <u><b>${kabidNama}</b></u><br>
+                            ${kabidNip}
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            let judulLhp = 'LAPORAN HASIL PENELITIAN<br>PENDAFTARAN OBYEK PAJAK BARU PBB';
+            let pembukaHtml = '';
+            let umumHtml = '';
+            let syaratFormalHtml = '';
+            let hasilHtml = '';
+            let kesimpulanUsulHtml = '';
+            let ttdHtml = ttdStandardHtml;
+
+            if (jenis === 'OP_BARU') {
+                judulLhp = 'LAPORAN HASIL PENELITIAN<br>PENDAFTARAN OBYEK PAJAK BARU PBB';
+                pembukaHtml = `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> terhadap permintaan Pendaftaran Obyek Pajak Baru PBB yang diajukan Wajib Pajak :`;
+                umumHtml = `
+                    <table style="width:100%; border-collapse:collapse; margin-left:18px; font-size:10.5pt;">
+                        <tr><td style="width:26%; border:none;">NOP yg berbatasan</td><td style="width:2%; border:none;">:</td><td style="border:none;">${nopLama}</td></tr>
+                        <tr><td style="border:none;">Lokasi obyek pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                    </table>
+                `;
+                syaratFormalHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. PEMENUHAN PERSYARATAN FORMAL</p>
+                    <p style="margin:0 0 4px 18px; font-size:10.5pt;">Berdasarkan penelitian terhadap berkas permintaan Pendaftaran Obyek Pajak Baru PBB, diketahui bahwa syarat formal telah dipenuhi, yaitu :</p>
+                    <ul style="margin: 0 0 6px 38px; font-size:10.5pt;">
+                        <li>NOP yang berbatasan</li>
+                        <li>SPOP dan LSPOP</li>
+                        <li>Foto copy bukti surat tanah berupa SERTIFIKAT / AJB / LETTER C</li>
+                        <li>Foto copy KTP</li>
+                        <li>Surat pengantar dari Desa/Kelurahan</li>
+                    </ul>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Berdasarkan uraian di atas, permintaan Pendaftaran Obyek Pajak Baru PBB, dapat dipertimbangkan.</p>
+                `;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">IV. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 6px 18px; font-size:10.5pt;">Hasil penelitian permintaan Pendaftaran Obyek Pajak Baru PBB adalah sebagaimana tercantum dalam tabel berikut :</p>
+                    <p style="margin:0 0 4px 18px; font-weight:bold; font-size:10.5pt;">Tabel : Hasil Penelitian</p>
+                    <table style="width:95%; margin-left:18px; border-collapse:collapse; font-size:10.5pt;">
+                        <tr><th style="border:1px solid #000; padding:4px; width:8%;">No</th><th style="border:1px solid #000; padding:4px; width:27%;">Uraian</th><th style="border:1px solid #000; padding:4px;">Obyek Pajak Baru</th></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">1</td><td style="border:1px solid #000; padding:4px;">NOP</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${nopBaru}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">2</td><td style="border:1px solid #000; padding:4px;">Nama</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${namaWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">3</td><td style="border:1px solid #000; padding:4px;">Alamat OP</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">4</td><td style="border:1px solid #000; padding:4px;">Alamat WP</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">5</td><td style="border:1px solid #000; padding:4px;">Luas Bumi</td><td style="border:1px solid #000; padding:4px;">${luasBumiBaru} m²</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">6</td><td style="border:1px solid #000; padding:4px;">Luas Bangunan</td><td style="border:1px solid #000; padding:4px;">${luasBngBaru} m²</td></tr>
+                    </table>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">V. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Kesimpulan</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Kesimpulan terhadap permintaan Pendaftaran Obyek Pajak Baru PBB yang diajukan Wajib Pajak adalah sebagaimana tercantum dalam tabel hasil penelitian.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Usul</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat memberikan informasi yang diperlukan terkait informasi objek dan subjek pajak sehingga dapat dilakukan perekaman data terhadap objek dan/atau subjek pajak dimaksud, sesuai dengan pengajuan permohonan dari Wajib Pajak dan hasil penelitian administrasi atas permohonan Pendaftaran Obyek Pajak Baru PBB, SPPT PBB dapat diterbitkan pada Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+            } else if (jenis === 'OP_BARU_KOLEKTIF') {
+                judulLhp = 'LAPORAN HASIL PENELITIAN<br>PENDAFTARAN OBYEK PAJAK BARU PBB';
+                pembukaHtml = `Berdasarkan Pengajuan SPPT telah dilakukan penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> terhadap permintaan Pendaftaran Obyek Pajak Baru yang diajukan secara kolektif oleh :`;
+                umumHtml = `<p style="margin:0 0 8px 18px; font-size:10.5pt;">Data Wajib Pajak dan Obyek Pajak sebagaimana tercantum dalam kolom lampiran daftar nama wajib pajak yang mengajukan penerbitan SPPT baru secara kolektif Tahun Pajak ${tahunPajak}.</p>`;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Hasil penelitian permintaan Pendaftaran Obyek Pajak Baru adalah sebagaimana tercantum dalam kolom lampiran daftar nama wajib pajak yang mengajukan penerbitan SPPT baru secara kolektif Tahun Pajak ${tahunPajak}.</p>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">KESIMPULAN</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Kesimpulan terhadap permintaan Pendaftaran Obyek Pajak Baru sebagaimana tercantum dalam kolom Lampiran Daftar Hasil Penelitian SPPT PBB Tahun ${tahunPajak} yang diajukan Secara Kolektif.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">USUL</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat memberikan informasi yang diperlukan terkait informasi objek dan subjek pajak sehingga dapat dilakukan perekaman data terhadap objek dan/atau subjek pajak dimaksud, SPPT PBB dapat diterbitkan pada Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+            } else if (jenis === 'MUTASI_SELURUHNYA' || jenis === 'PEMBETULAN') {
+                const isPembetulan = jenis === 'PEMBETULAN';
+                judulLhp = isPembetulan
+                    ? 'LAPORAN HASIL PENELITIAN<br>PEMBETULAN SPPT PAJAK BUMI DAN BANGUNAN'
+                    : 'LAPORAN HASIL PENELITIAN<br>MUTASI SELURUHNYA OBYEK DAN SUBYEK PAJAK PBB';
+                pembukaHtml = isPembetulan
+                    ? `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> atas permohonan pembetulan PBB yang diajukan Wajib Pajak :`
+                    : `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> terhadap permintaan Mutasi Obyek dan Subyek Pajak PBB yang diajukan Wajib Pajak :`;
+                umumHtml = `
+                    <table style="width:100%; border-collapse:collapse; margin-left:18px; font-size:10.5pt;">
+                        <tr><td style="width:26%; border:none;">1. NOP</td><td style="width:2%; border:none;">:</td><td style="border:none;">${nopBaru}</td></tr>
+                        <tr><td style="border:none;">2. Nama Wajib Pajak</td><td style="border:none;">:</td><td style="border:none;">${namaLama !== '-' ? namaLama : namaWp}</td></tr>
+                        <tr><td style="border:none;">3. Alamat Objek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                        <tr><td style="border:none;">4. Alamat Subyek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatWp}</td></tr>
+                        <tr><td style="border:none;">5. Luas Bumi</td><td style="border:none;">:</td><td style="border:none;">${formatRibuan(bumiLama)} m²</td></tr>
+                        <tr><td style="border:none;">6. Luas Bangunan</td><td style="border:none;">:</td><td style="border:none;">${formatRibuan(bngLama)} m²</td></tr>
+                        <tr><td style="border:none;">7. Tahun Pajak</td><td style="border:none;">:</td><td style="border:none;">${tahunPajak}</td></tr>
+                    </table>
+                `;
+                const col1 = isPembetulan ? 'Semula' : 'Sebelum Mutasi';
+                const col2 = isPembetulan ? 'Hasil Pembetulan' : 'Setelah Mutasi';
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 6px 18px; font-size:10.5pt;">Hasil penelitian permintaan permohonan dimaksud adalah sebagaimana tercantum dalam tabel berikut :</p>
+                    <p style="margin:0 0 4px 18px; font-weight:bold; font-size:10.5pt;">Tabel : Hasil Penelitian</p>
+                    <table style="width:95%; margin-left:18px; border-collapse:collapse; font-size:10.5pt;">
+                        <tr><th style="border:1px solid #000; padding:4px; width:7%;">No</th><th style="border:1px solid #000; padding:4px; width:21%;">Uraian</th><th style="border:1px solid #000; padding:4px; width:36%;">${col1}</th><th style="border:1px solid #000; padding:4px; width:36%;">${col2}</th></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">1</td><td style="border:1px solid #000; padding:4px;">NOP</td><td style="border:1px solid #000; padding:4px;">${nopLama !== '-' ? nopLama : nopBaru}</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${nopBaru}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">2</td><td style="border:1px solid #000; padding:4px;">Nama</td><td style="border:1px solid #000; padding:4px;">${namaLama !== '-' ? namaLama : namaWp}</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${namaWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">3</td><td style="border:1px solid #000; padding:4px;">Alamat OP</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">4</td><td style="border:1px solid #000; padding:4px;">Alamat WP</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">5</td><td style="border:1px solid #000; padding:4px;">Luas Bumi</td><td style="border:1px solid #000; padding:4px;">${formatRibuan(bumiLama)} m²</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${luasBumiBaru} m²</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">6</td><td style="border:1px solid #000; padding:4px;">Luas Bgn</td><td style="border:1px solid #000; padding:4px;">${formatRibuan(bngLama)} m²</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${luasBngBaru} m²</td></tr>
+                    </table>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">KESIMPULAN</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Kesimpulan terhadap permohonan yang diajukan Wajib Pajak adalah sebagaimana tercantum dalam tabel hasil penelitian.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">USUL</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat memberikan informasi yang diperlukan terkait informasi objek dan subjek pajak sehingga atas pengajuan permohonan dapat dilanjutkan pada proses berikutnya. Agar selanjutnya dapat dilakukan perubahan data (updating data) terhadap objek dan/atau subjek pajak dimaksud, serta dapatnya diterbitkan SPPT PBB untuk Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+            } else if (jenis === 'MUTASI_SEBAGIAN') {
+                judulLhp = 'LAPORAN HASIL PENELITIAN<br>MUTASI SEBAGIAN OBYEK DAN SUBYEK PAJAK PBB';
+                pembukaHtml = `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> terhadap permintaan Mutasi Sebagian Obyek dan Subyek Pajak PBB yang diajukan Wajib Pajak :`;
+                const sisaBumiInduk = Math.max(0, (Number(bumiLama) || 0) - (Number(d.tanah_luas) || 0));
+                umumHtml = `
+                    <table style="width:100%; border-collapse:collapse; margin-left:18px; font-size:10.5pt;">
+                        <tr><td style="width:26%; border:none;">NOP Induk</td><td style="width:2%; border:none;">:</td><td style="border:none;">${nopLama !== '-' ? nopLama : nopBaru}</td></tr>
+                        <tr><td style="border:none;">Nama Wajib Pajak Induk</td><td style="border:none;">:</td><td style="border:none;">${namaLama}</td></tr>
+                        <tr><td style="border:none;">Alamat Objek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                        <tr><td style="border:none;">Luas Bumi Induk</td><td style="border:none;">:</td><td style="border:none;">${formatRibuan(bumiLama)} m²</td></tr>
+                        <tr><td style="border:none;">Luas Bangunan Induk</td><td style="border:none;">:</td><td style="border:none;">${formatRibuan(bngLama)} m²</td></tr>
+                        <tr><td style="border:none;">Tahun Pajak</td><td style="border:none;">:</td><td style="border:none;">${tahunPajak}</td></tr>
+                    </table>
+                `;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 6px 18px; font-size:10.5pt;">Hasil penelitian permintaan Mutasi sebagian obyek dan subyek pajak PBB adalah sebagaimana tercantum dalam tabel berikut :</p>
+                    <table style="width:95%; margin-left:18px; border-collapse:collapse; font-size:10.5pt;">
+                        <tr><th style="border:1px solid #000; padding:4px; width:8%;">No</th><th style="border:1px solid #000; padding:4px; width:27%;">Uraian</th><th style="border:1px solid #000; padding:4px;">Hasil Mutasi Sebagian</th></tr>
+                        <tr><td rowspan="6" style="border:1px solid #000; padding:4px; text-align:center; vertical-align:top;">1</td><td style="border:1px solid #000; padding:4px;">NOP (Sisa Induk)</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${nopLama !== '-' ? nopLama : nopBaru}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Nama</td><td style="border:1px solid #000; padding:4px;">${namaLama}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Alamat OP</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Alamat WP</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Luas Bumi</td><td style="border:1px solid #000; padding:4px;">${formatRibuan(sisaBumiInduk)} m²</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Luas Bangunan</td><td style="border:1px solid #000; padding:4px;">${formatRibuan(bngLama)} m²</td></tr>
+
+                        <tr><td rowspan="6" style="border:1px solid #000; padding:4px; text-align:center; vertical-align:top;">2</td><td style="border:1px solid #000; padding:4px;">NOP (Pecahan Baru)</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${nopBaru}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Nama</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${namaWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Alamat OP</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Alamat WP</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Luas Bumi</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${luasBumiBaru} m²</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px;">Luas Bangunan</td><td style="border:1px solid #000; padding:4px;">${luasBngBaru} m²</td></tr>
+                    </table>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Kesimpulan</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Kesimpulan untuk masing-masing Wajib Pajak adalah sebagaimana tercantum dalam Tabel Hasil Penelitian Mutasi Obyek dan Subyek Pajak PBB yang diajukan oleh wajib pajak.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Usul</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat diterbitkan SPPT PBB untuk Tahun Pajak <b>${tahunPajak}</b> untuk objek pajak hasil mutasi/pemecahan sedangkan untuk Objek Pajak induk akan disesuaikan pada Tahun Pajak berikutnya.</p>
+                `;
+            } else if (jenis === 'PEMBATALAN') {
+                judulLhp = 'LAPORAN HASIL PENELITIAN<br>PEMBATALAN SPPT PBB YANG TIDAK BENAR<br>YANG DIAJUKAN SECARA PERORANGAN';
+                pembukaHtml = `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> permohonan pembatalan SPPT PBB yang tidak benar yang diajukan oleh :`;
+                umumHtml = `
+                    <table style="width:100%; border-collapse:collapse; margin-left:18px; font-size:10.5pt;">
+                        <tr><td style="width:26%; border:none;">NOP</td><td style="width:2%; border:none;">:</td><td style="border:none;">${nopBaru}</td></tr>
+                        <tr><td style="border:none;">Nama</td><td style="border:none;">:</td><td style="border:none;">${namaWp}</td></tr>
+                        <tr><td style="border:none;">Alamat Obyek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                        <tr><td style="border:none;">Alamat Subyek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatWp}</td></tr>
+                        <tr><td style="border:none;">Tahun Pajak</td><td style="border:none;">:</td><td style="border:none;">${tahunPajak}</td></tr>
+                        <tr><td style="border:none;">PBB Terutang</td><td style="border:none;">:</td><td style="border:none;">Rp. ${formatRibuan(pbbSemula)}</td></tr>
+                    </table>
+                `;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 6px 18px; font-size:10.5pt;">Hasil penelitian permintaan permohonan pembatalan SPPT PBB yang diajukan Wajib Pajak memenuhi syarat untuk dibatalkan dengan alasan sebagaimana tercantum dalam tabel berikut :</p>
+                    <table style="width:95%; margin-left:18px; border-collapse:collapse; font-size:10.5pt;">
+                        <tr><th style="border:1px solid #000; padding:4px; width:8%;">No</th><th style="border:1px solid #000; padding:4px; width:24%;">Uraian</th><th style="border:1px solid #000; padding:4px; width:38%;">SPPT PBB</th><th style="border:1px solid #000; padding:4px; width:30%;">Alasan Pembatalan</th></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">1</td><td style="border:1px solid #000; padding:4px;">Nama</td><td style="border:1px solid #000; padding:4px; font-weight:bold;">${namaWp}</td><td rowspan="5" style="border:1px solid #000; padding:6px; vertical-align:middle; text-align:center; font-weight:bold;">${alasanKhusus}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">2</td><td style="border:1px solid #000; padding:4px;">Alamat OP</td><td style="border:1px solid #000; padding:4px;">${alamatOp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">3</td><td style="border:1px solid #000; padding:4px;">Alamat WP</td><td style="border:1px solid #000; padding:4px;">${alamatWp}</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">4</td><td style="border:1px solid #000; padding:4px;">Luas Bumi</td><td style="border:1px solid #000; padding:4px;">${luasBumiBaru} m²</td></tr>
+                        <tr><td style="border:1px solid #000; padding:4px; text-align:center;">5</td><td style="border:1px solid #000; padding:4px;">Luas Bangunan</td><td style="border:1px solid #000; padding:4px;">${luasBngBaru} m²</td></tr>
+                    </table>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Kesimpulan</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Kesimpulan hasil penelitian: <b>${keputusan}</b> permohonan pembatalan SPPT PBB yang diajukan secara perorangan ini.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Usul</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat memberikan informasi yang diperlukan terkait informasi objek dan subjek pajak sehingga dapat dilakukan pembatalan terhadap objek dan/atau subjek pajak dimaksud untuk Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+            } else if (jenis === 'PENGURANGAN' || jenis === 'KEBERATAN') {
+                const isKeberatan = jenis === 'KEBERATAN';
+                judulLhp = isKeberatan
+                    ? 'LAPORAN HASIL PENELITIAN<br>KEBERATAN PAJAK BUMI DAN BANGUNAN<br>YANG DIAJUKAN SECARA PERSEORANGAN'
+                    : 'LAPORAN HASIL PENELITIAN<br>PENGURANGAN PAJAK BUMI DAN BANGUNAN<br>YANG DIAJUKAN SECARA PERSEORANGAN';
+                pembukaHtml = `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> atas pengajuan ${isKeberatan ? 'keberatan' : 'pengurangan'} PBB yang diajukan secara perseorangan oleh Wajib Pajak :`;
+                umumHtml = `
+                    <table style="width:100%; border-collapse:collapse; margin-left:18px; font-size:10.5pt;">
+                        <tr><td style="width:26%; border:none;">NOP</td><td style="width:2%; border:none;">:</td><td style="border:none;">${nopBaru}</td></tr>
+                        <tr><td style="border:none;">Nama Wajib Pajak</td><td style="border:none;">:</td><td style="border:none;">${namaWp}</td></tr>
+                        <tr><td style="border:none;">Alamat Objek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                        <tr><td style="border:none;">Alamat Subyek Pajak</td><td style="border:none;">:</td><td style="border:none;">${alamatWp}</td></tr>
+                        <tr><td style="border:none;">Luas Bumi</td><td style="border:none;">:</td><td style="border:none;">${luasBumiBaru} m²</td></tr>
+                        <tr><td style="border:none;">Luas Bangunan</td><td style="border:none;">:</td><td style="border:none;">${luasBngBaru} m²</td></tr>
+                        <tr><td style="border:none;">PBB Terutang</td><td style="border:none;">:</td><td style="border:none;">Rp. ${formatRibuan(pbbSemula)}</td></tr>
+                        <tr><td style="border:none;">Tahun Pajak</td><td style="border:none;">:</td><td style="border:none;">${tahunPajak}</td></tr>
+                    </table>
+                `;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <div style="margin-left:18px; font-size:10.5pt; line-height:1.5;">
+                        <p style="margin:0 0 4px 0;"><b>Penelitian Administrasi :</b><br>Alasan permohonan ${isKeberatan ? 'keberatan' : 'pengurangan'} adalah ${alasanKhusus}.</p>
+                        <p style="margin:0 0 4px 0;"><b>Penelitian Lapangan :</b><br>Telah dilakukan verifikasi lapangan terhadap objek pajak dengan luas bumi ${luasBumiBaru} m² dan luas bangunan ${luasBngBaru} m². Usulan penetapan/pengurangan: <b>${pbbUsulan}</b>.</p>
+                    </div>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Kesimpulan</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Keputusan Hasil Penelitian : <b>${keputusan}</b> (${pbbUsulan}).</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Usul</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Agar selanjutnya dapat dilakukan perubahan data terhadap ketetapan PBB dimaksud sesuai hasil penelitian serta dapatnya diterbitkan SPPT PBB perubahan untuk Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+                ttdHtml = isKeberatan ? ttdStandardHtml : ttdLengkap3PejabatHtml;
+            } else {
+                // Varian Kolektif & Penggabungan
+                const titleMap = {
+                    'MUTASI_SELURUHNYA_KOLEKTIF': 'LAPORAN HASIL PENELITIAN<br>MUTASI SELURUHNYA OBYEK DAN SUBYEK PAJAK PBB',
+                    'MUTASI_SEBAGIAN_KOLEKTIF': 'LAPORAN HASIL PENELITIAN<br>MUTASI SEBAGIAN OBYEK DAN SUBYEK PAJAK PBB',
+                    'PENGGABUNGAN': 'LAPORAN HASIL PENELITIAN<br>MUTASI SELURUHNYA OBYEK DAN SUBYEK PAJAK PBB<br>( PENGGABUNGAN )',
+                    'PEMBETULAN_KOLEKTIF': 'LAPORAN HASIL PENELITIAN<br>PEMBETULAN SPPT PAJAK BUMI DAN BANGUNAN',
+                    'PEMBATALAN_KOLEKTIF': 'LAPORAN HASIL PENELITIAN<br>PEMBATALAN SPPT PBB YANG TIDAK BENAR<br>YANG DIAJUKAN SECARA KOLEKTIF',
+                    'PENGURANGAN_KOLEKTIF': 'LAPORAN HASIL PENELITIAN<br>PENGURANGAN KOLEKTIF SPPT PAJAK BUMI DAN BANGUNAN'
+                };
+                judulLhp = titleMap[jenis] || 'LAPORAN HASIL PENELITIAN PAJAK BUMI DAN BANGUNAN';
+                pembukaHtml = `Berdasarkan hasil penelitian yang dilaksanakan pada tanggal <b>${tglPenelitian}</b> terhadap permohonan yang diajukan secara kolektif / penggabungan oleh :`;
+                umumHtml = `<p style="margin:0 0 8px 18px; font-size:10.5pt;">Data Wajib Pajak dan Obyek Pajak sebagaimana tercantum dalam kolom Lampiran Daftar Hasil Penelitian SPPT PBB Tahun Pajak <b>${tahunPajak}</b> (Pemohon: <b>${namaLama}</b>, Sejumlah: <b>${bumiLama || '1'} SPPT</b>).</p>`;
+                hasilHtml = `
+                    <p style="font-weight:bold; margin: 10px 0 4px 0;">III. HASIL PENELITIAN</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Hasil penelitian untuk masing-masing Wajib Pajak adalah sebagaimana tercantum dalam kolom Lampiran Daftar Hasil Penelitian SPPT PBB Tahun Pajak ${tahunPajak}.</p>
+                `;
+                kesimpulanUsulHtml = `
+                    <p style="font-weight:bold; margin: 12px 0 4px 0;">IV. KESIMPULAN DAN USUL</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Kesimpulan</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt;">Kesimpulan untuk masing-masing Wajib Pajak adalah sebagaimana tercantum dalam kolom Lampiran Daftar Hasil Penelitian SPPT PBB.</p>
+                    <p style="margin:0 0 2px 18px; font-weight:bold; font-size:10.5pt;">Usul</p>
+                    <p style="margin:0 0 8px 18px; font-size:10.5pt; text-align:justify;">Data yang diberikan dan dilampirkan wajib pajak dapat dinyatakan memenuhi syarat serta dapat memberikan informasi yang diperlukan terkait informasi objek dan subjek pajak sehingga dapat dilakukan pemutakhiran data dan diterbitkan SPPT PBB pada Tahun Pajak <b>${tahunPajak}</b>.</p>
+                `;
+                if (jenis === 'PEMBATALAN_KOLEKTIF' || jenis === 'PENGURANGAN_KOLEKTIF') {
+                    ttdHtml = ttdLengkap3PejabatHtml;
+                }
+            }
+
+            const pemohonBlockHtml = jenis.includes('KOLEKTIF')
+                ? `<table style="width:100%; border-collapse:collapse; margin:6px 0 6px 18px; font-size:10.5pt;">
+                    <tr><td style="width:24%; border:none;">Kepala Desa / Pemohon</td><td style="width:2%; border:none;">:</td><td style="border:none; font-weight:bold;">${namaLama}</td></tr>
+                    <tr><td style="border:none;">Sejumlah</td><td style="border:none;">:</td><td style="border:none; font-weight:bold;">${bumiLama || '1'} SPPT</td></tr>
+                   </table>`
+                : `<table style="width:100%; border-collapse:collapse; margin:6px 0 6px 18px; font-size:10.5pt;">
+                    <tr><td style="width:24%; border:none;">Nama</td><td style="width:2%; border:none;">:</td><td style="border:none; font-weight:bold;">${namaWp}</td></tr>
+                    <tr><td style="border:none;">Alamat</td><td style="border:none;">:</td><td style="border:none;">${alamatWp}</td></tr>
+                    <tr><td style="border:none;">NIK</td><td style="border:none;">:</td><td style="border:none;">${d.sp_ktp || '-'}</td></tr>
+                   </table>`;
+
+            // RENDER DOKUMEN 1: LHP
+            document.getElementById('doc-lhp-container').innerHTML = `
+                ${getKopSuratBondowosoHtml()}
+                <div style="text-align:center; margin-bottom:12px;">
+                    <div style="font-size:11.5pt; font-weight:bold; line-height:1.35;">${judulLhp}</div>
+                    <div style="font-size:10.5pt; margin-top:2px;">Nomor : ${nomorLhp}</div>
+                </div>
+                <p style="font-size:10.5pt; text-align:justify; text-indent:28px; margin:0 0 4px 0; line-height:1.45;">${pembukaHtml}</p>
+                ${pemohonBlockHtml}
+                <p style="font-size:10.5pt; text-align:justify; margin:4px 0 10px 0; line-height:1.45;">
+                    Melalui Pelayanan yang diterima Badan Pendapatan Daerah Kabupaten Bondowoso berdasarkan tanda terima pelayanan nomor <b>${noPelayanan}</b> tanggal <b>${tglTerima}</b> dengan uraian sebagai berikut :
+                </p>
+                <p style="font-weight:bold; margin: 8px 0 4px 0;">I. UMUM</p>
+                ${umumHtml}
+                ${dasarHukumHtml}
+                ${syaratFormalHtml}
+                ${hasilHtml}
+                ${kesimpulanUsulHtml}
+                ${ttdHtml}
+            `;
+
+            // RENDER DOKUMEN 2: BERITA ACARA VERIFIKASI ADMINISTRASI KANTOR
+            document.getElementById('doc-ba-container').innerHTML = `
+                ${getKopSuratBondowosoHtml()}
+                <div style="text-align:center; margin-bottom:14px;">
+                    <div style="font-size:12pt; font-weight:bold; text-decoration:underline;">BERITA ACARA</div>
+                    <div style="font-size:11.5pt; font-weight:bold;">VERIFIKASI ADMINISTRASI KANTOR</div>
+                    <div style="font-size:11.5pt; font-weight:bold;">OBJEK PAJAK BUMI DAN BANGUNAN (PBB-P2)</div>
+                    <div style="font-size:10.5pt; margin-top:2px;">Nomor : ${nomorBa}</div>
+                </div>
+
+                <p style="font-size:11pt; margin:12px 0 10px 0; line-height:1.5;">
+                    Pada Hari ini <b>${tglBaObj.hari}</b> Tanggal <b>${tglBaObj.tanggal}</b> Bulan <b>${tglBaObj.bulan}</b> Tahun <b>${tglBaObj.tahun}</b> yang bertanda tangan di bawah ini :
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin:8px 0 14px 20px; font-size:11pt; line-height:1.6;">
+                    <tr><td style="width:28%; border:none;">Nama</td><td style="width:3%; border:none;">:</td><td style="border:none; font-weight:bold;">${penelitiNama}</td></tr>
+                    <tr><td style="border:none;">NIP</td><td style="border:none;">:</td><td style="border:none;">${penelitiNip.replace(/^NIP\.\s*/i, '')}</td></tr>
+                    <tr><td style="border:none;">Jabatan</td><td style="border:none;">:</td><td style="border:none;">Pengelola PBB-P2 dan BPHTB</td></tr>
+                    <tr><td style="border:none;">Nama Wajib Pajak</td><td style="border:none;">:</td><td style="border:none; font-weight:bold;">${namaWp}</td></tr>
+                    <tr><td style="border:none;">NOP</td><td style="border:none;">:</td><td style="border:none; font-weight:bold;">${nopBaru}</td></tr>
+                    <tr><td style="border:none; vertical-align:top;">Alamat</td><td style="border:none; vertical-align:top;">:</td><td style="border:none;">${alamatOp}</td></tr>
+                </table>
+
+                <p style="font-size:11pt; text-align:justify; line-height:1.55; margin:10px 0;">
+                    Berdasarkan nomor pelayanan <b>${noPelayanan}</b> telah melakukan verifikasi Administrasi Atas Objek Pajak PBB Sesuai Laporan Hasil Penelitian Nomor <b>${nomorLhp}</b> Tanggal <b>${tglPenelitian}</b> (Terlampir).
+                </p>
+
+                <p style="font-size:11pt; line-height:1.55; margin:10px 0 24px 0;">
+                    Demikian Berita Acara ini dibuat dengan sebenarnya untuk keperluan PERPAJAKAN (PBB).
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:11pt;">
+                    <tr>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Menyetujui,<br>
+                            <b>KEPALA BIDANG PBB DAN BPHTB</b><br><br><br><br><br>
+                            <u><b>${kabidNama}</b></u><br>
+                            ${kabidNip}
+                        </td>
+                        <td style="width:50%; text-align:center; vertical-align:top; border:none;">
+                            Bondowoso, ${tglPenelitian}<br>
+                            <b>Petugas Peneliti</b><br><br><br><br><br>
+                            <u><b>${penelitiNama}</b></u><br>
+                            ${penelitiNip}
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            toggleLhpBaVisibility();
+        }
+
+        function exportLhpToWord() {
+            renderLhpPreview();
+            const mode = document.getElementById('lhp_mode_cetak').value;
+            const d = collectFormData();
+            let bodyHtml = '';
+
+            if (mode === 'BOTH') {
+                bodyHtml = document.getElementById('doc-lhp-container').innerHTML +
+                           '<br clear="all" style="page-break-before:always" />' +
+                           document.getElementById('doc-ba-container').innerHTML;
+            } else if (mode === 'LHP_ONLY') {
+                bodyHtml = document.getElementById('doc-lhp-container').innerHTML;
+            } else {
+                bodyHtml = document.getElementById('doc-ba-container').innerHTML;
+            }
+
+            const wordDoc = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>LHP & Berita Acara BAPENDA Bondowoso</title>
+                <style>
+                    body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; color: #000; }
+                    table { width: 100%; border-collapse: collapse; }
+                </style>
+                </head>
+                <body>${bodyHtml}</body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `LHP_BA_PBB_${d.sp_nama || 'Bondowoso'}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Dokumen Word (.doc) LHP & Berita Acara berhasil diunduh!');
+        }
+
+        // 10. Notifikasi Toast
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-msg').textContent = msg;
             toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            }, 3200);
         }
-
-        // Inisialisasi Saat Halaman Dimuat
-        window.addEventListener('DOMContentLoaded', () => {
-            initCharacterBoxes();
-            initCanvas();
-        });
     </script>
 </body>
 </html>
